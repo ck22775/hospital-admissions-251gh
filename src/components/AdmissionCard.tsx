@@ -203,7 +203,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
                       </span>
                     </div>
                     <p className="text-xs text-gray-600">{step.user.title}</p>
-                    <Badge variant="outline" size="sm" className="mt-1">
+                    <Badge variant="outline" className="mt-1">
                       {step.action === 'created' && 'Δημιουργήθηκε'}
                       {step.action === 'approved' && 'Εγκρίθηκε'}
                       {step.action === 'rejected' && 'Απορρίφθηκε'}
