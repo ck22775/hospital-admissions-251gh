@@ -189,6 +189,54 @@ export type Database = {
         }
         Relationships: []
       }
+      hospital_clinics: {
+        Row: {
+          code: string
+          created_at: string | null
+          department: string
+          id: string
+          name: string
+        }
+        Insert: {
+          code: string
+          created_at?: string | null
+          department: string
+          id?: string
+          name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string | null
+          department?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      icd10_diagnoses: {
+        Row: {
+          category: string | null
+          code: string
+          created_at: string | null
+          description: string
+          id: string
+        }
+        Insert: {
+          category?: string | null
+          code: string
+          created_at?: string | null
+          description: string
+          id?: string
+        }
+        Update: {
+          category?: string | null
+          code?: string
+          created_at?: string | null
+          description?: string
+          id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           admission_id: string | null
@@ -247,6 +295,7 @@ export type Database = {
           email: string
           full_name: string | null
           id: string
+          is_active: boolean | null
           requested_role: Database["public"]["Enums"]["user_role"] | null
           updated_at: string
         }
@@ -256,6 +305,7 @@ export type Database = {
           email: string
           full_name?: string | null
           id: string
+          is_active?: boolean | null
           requested_role?: Database["public"]["Enums"]["user_role"] | null
           updated_at?: string
         }
@@ -265,6 +315,7 @@ export type Database = {
           email?: string
           full_name?: string | null
           id?: string
+          is_active?: boolean | null
           requested_role?: Database["public"]["Enums"]["user_role"] | null
           updated_at?: string
         }
@@ -272,38 +323,30 @@ export type Database = {
       }
       user_roles: {
         Row: {
-          assigned_at: string
+          assigned_at: string | null
           assigned_by: string | null
           email: string | null
           id: string
-          role: Database["public"]["Enums"]["user_role"] | null
+          role: Database["public"]["Enums"]["user_role"]
           user_id: string
         }
         Insert: {
-          assigned_at?: string
+          assigned_at?: string | null
           assigned_by?: string | null
           email?: string | null
           id?: string
-          role?: Database["public"]["Enums"]["user_role"] | null
+          role: Database["public"]["Enums"]["user_role"]
           user_id: string
         }
         Update: {
-          assigned_at?: string
+          assigned_at?: string | null
           assigned_by?: string | null
           email?: string | null
           id?: string
-          role?: Database["public"]["Enums"]["user_role"] | null
+          role?: Database["public"]["Enums"]["user_role"]
           user_id?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "user_roles_email_fkey"
-            columns: ["email"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["email"]
-          },
-        ]
+        Relationships: []
       }
       users: {
         Row: {
@@ -360,61 +403,44 @@ export type Database = {
     Enums: {
       user_role:
         | "admin"
-        | "doctor"
-        | "nurse"
-        | "receptionist"
         | "hospital_director"
-        | "deputy_hospital_director"
-        | "clinic_director"
-        | "doctor_aorth"
-        | "doctor_borth"
-        | "doctor_axeir"
-        | "doctor_bxeir"
-        | "doctor_gnath"
-        | "doctor_gyn"
-        | "doctor_derm"
-        | "doctor_thrx"
-        | "doctor_nrx"
-        | "doctor_our"
-        | "doctor_ofth"
-        | "doctor_plast"
-        | "doctor_orl"
-        | "director_aorth"
-        | "director_borth"
-        | "director_axeir"
-        | "director_bxeir"
-        | "director_gnath"
-        | "director_gyn"
-        | "director_derm"
-        | "director_thrx"
-        | "director_nrx"
-        | "director_our"
-        | "director_ofth"
-        | "director_plast"
-        | "director_orl"
-        | "director_apath"
-        | "director_bpath"
-        | "director_aimat"
-        | "director_cpath"
-        | "director_gastr"
-        | "director_endok"
-        | "director_kard"
-        | "director_neur"
-        | "director_nefr"
-        | "director_ogk"
-        | "director_pneum"
-        | "director_reum"
-        | "director_psych"
+        | "surgical_department_director"
+        | "pathological_department_director"
+        | "laboratories_department_director"
+        | "dental_department_director"
+        | "clinic_director_aimat"
+        | "clinic_director_apath"
+        | "clinic_director_bpath"
+        | "clinic_director_gastr"
+        | "clinic_director_derm"
+        | "clinic_director_endokr"
+        | "clinic_director_kard"
+        | "clinic_director_neur"
+        | "clinic_director_nefr"
+        | "clinic_director_ogk"
+        | "clinic_director_pneum"
+        | "clinic_director_reum"
+        | "clinic_director_psych"
+        | "clinic_director_aggx"
+        | "clinic_director_aorth"
+        | "clinic_director_axeir"
+        | "clinic_director_borth"
+        | "clinic_director_bxeir"
+        | "clinic_director_gyn"
+        | "clinic_director_thrx"
+        | "clinic_director_nrx"
+        | "clinic_director_our"
+        | "clinic_director_ofth"
+        | "clinic_director_plast"
+        | "clinic_director_orl"
+        | "clinic_director_gnath"
+        | "clinic_director_epakt"
+        | "doctor_aimat"
         | "doctor_apath"
         | "doctor_bpath"
-        | "doctor_aimat"
-        | "doctor_cpath"
-        | "dental_department_director"
-        | "pathological_department_director"
-        | "surgical_department_director"
-        | "laboratories_department_director"
         | "doctor_gastr"
-        | "doctor_endok"
+        | "doctor_derm"
+        | "doctor_endokr"
         | "doctor_kard"
         | "doctor_neur"
         | "doctor_nefr"
@@ -423,9 +449,20 @@ export type Database = {
         | "doctor_reum"
         | "doctor_psych"
         | "doctor_aggx"
+        | "doctor_aorth"
+        | "doctor_axeir"
+        | "doctor_borth"
+        | "doctor_bxeir"
+        | "doctor_gyn"
+        | "doctor_thrx"
+        | "doctor_nrx"
+        | "doctor_our"
+        | "doctor_ofth"
+        | "doctor_plast"
+        | "doctor_orl"
+        | "doctor_gnath"
         | "doctor_epakt"
-        | "director_epakt"
-        | "director_aggx"
+        | "receptionist"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -543,61 +580,44 @@ export const Constants = {
     Enums: {
       user_role: [
         "admin",
-        "doctor",
-        "nurse",
-        "receptionist",
         "hospital_director",
-        "deputy_hospital_director",
-        "clinic_director",
-        "doctor_aorth",
-        "doctor_borth",
-        "doctor_axeir",
-        "doctor_bxeir",
-        "doctor_gnath",
-        "doctor_gyn",
-        "doctor_derm",
-        "doctor_thrx",
-        "doctor_nrx",
-        "doctor_our",
-        "doctor_ofth",
-        "doctor_plast",
-        "doctor_orl",
-        "director_aorth",
-        "director_borth",
-        "director_axeir",
-        "director_bxeir",
-        "director_gnath",
-        "director_gyn",
-        "director_derm",
-        "director_thrx",
-        "director_nrx",
-        "director_our",
-        "director_ofth",
-        "director_plast",
-        "director_orl",
-        "director_apath",
-        "director_bpath",
-        "director_aimat",
-        "director_cpath",
-        "director_gastr",
-        "director_endok",
-        "director_kard",
-        "director_neur",
-        "director_nefr",
-        "director_ogk",
-        "director_pneum",
-        "director_reum",
-        "director_psych",
+        "surgical_department_director",
+        "pathological_department_director",
+        "laboratories_department_director",
+        "dental_department_director",
+        "clinic_director_aimat",
+        "clinic_director_apath",
+        "clinic_director_bpath",
+        "clinic_director_gastr",
+        "clinic_director_derm",
+        "clinic_director_endokr",
+        "clinic_director_kard",
+        "clinic_director_neur",
+        "clinic_director_nefr",
+        "clinic_director_ogk",
+        "clinic_director_pneum",
+        "clinic_director_reum",
+        "clinic_director_psych",
+        "clinic_director_aggx",
+        "clinic_director_aorth",
+        "clinic_director_axeir",
+        "clinic_director_borth",
+        "clinic_director_bxeir",
+        "clinic_director_gyn",
+        "clinic_director_thrx",
+        "clinic_director_nrx",
+        "clinic_director_our",
+        "clinic_director_ofth",
+        "clinic_director_plast",
+        "clinic_director_orl",
+        "clinic_director_gnath",
+        "clinic_director_epakt",
+        "doctor_aimat",
         "doctor_apath",
         "doctor_bpath",
-        "doctor_aimat",
-        "doctor_cpath",
-        "dental_department_director",
-        "pathological_department_director",
-        "surgical_department_director",
-        "laboratories_department_director",
         "doctor_gastr",
-        "doctor_endok",
+        "doctor_derm",
+        "doctor_endokr",
         "doctor_kard",
         "doctor_neur",
         "doctor_nefr",
@@ -606,9 +626,20 @@ export const Constants = {
         "doctor_reum",
         "doctor_psych",
         "doctor_aggx",
+        "doctor_aorth",
+        "doctor_axeir",
+        "doctor_borth",
+        "doctor_bxeir",
+        "doctor_gyn",
+        "doctor_thrx",
+        "doctor_nrx",
+        "doctor_our",
+        "doctor_ofth",
+        "doctor_plast",
+        "doctor_orl",
+        "doctor_gnath",
         "doctor_epakt",
-        "director_epakt",
-        "director_aggx",
+        "receptionist",
       ],
     },
   },

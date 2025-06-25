@@ -1,13 +1,14 @@
 
 import { useState, useEffect } from 'react';
-import { LoginPage } from '@/components/LoginPage';
+import { AuthPage } from '@/components/auth/AuthPage';
 import { Dashboard } from '@/components/Dashboard';
-import { AuthProvider, useAuth } from '@/hooks/useAuth';
+import { AdminPanel } from '@/components/AdminPanel';
+import { AuthProvider, useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Admission } from '@/types/hospital';
 import { toast } from '@/hooks/use-toast';
 
 function AppContent() {
-  const { user } = useAuth();
+  const { user, userRoles, loading } = useSupabaseAuth();
   const [admissions, setAdmissions] = useState<Admission[]>([]);
 
   // Mock data for demonstration
@@ -90,8 +91,50 @@ function AppContent() {
     });
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Φόρτωση...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!user) {
-    return <LoginPage />;
+    return <AuthPage />;
+  }
+
+  // Show admin panel for admin users
+  if (userRoles.includes('admin')) {
+    return <AdminPanel />;
+  }
+
+  // Check if user account is approved
+  if (!userRoles.length) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+        <div className="text-center max-w-md mx-auto p-8">
+          <div className="mb-6">
+            <img 
+              src="/placeholder.svg" 
+              alt="251 ΓΝΑ Logo" 
+              className="h-16 w-16 object-contain mx-auto mb-4"
+            />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800 mb-4">
+            251 Γενικό Νοσοκομείο Αεροπορίας
+          </h1>
+          <p className="text-gray-600 mb-4">
+            Ο λογαριασμός σας περιμένει έγκριση από διαχειριστή.
+          </p>
+          <p className="text-sm text-gray-500">
+            Θα ειδοποιηθείτε μόλις εγκριθεί ο λογαριασμός σας.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
