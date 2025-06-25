@@ -154,68 +154,73 @@ export function AdminPanel() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Διαχείριση Χρηστών</h1>
-      
-      <div className="grid gap-4">
-        {profiles.map((profile) => (
-          <Card key={profile.id}>
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                <div>
-                  <CardTitle className="text-lg">{profile.full_name}</CardTitle>
-                  <p className="text-sm text-gray-600">{profile.email}</p>
-                </div>
-                <div className="flex items-center space-x-2">
-                  {getStatusBadge(profile.account_status)}
-                  <div className="flex items-center space-x-2">
-                    <Label htmlFor={`active-${profile.id}`}>Ενεργός</Label>
-                    <Switch
-                      id={`active-${profile.id}`}
-                      checked={profile.is_active}
-                      onCheckedChange={(checked) => handleToggleActive(profile.id, checked)}
-                    />
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <div className="space-y-6">
+          <h1 className="text-2xl font-bold">Διαχείριση Χρηστών</h1>
+          
+          <div className="grid gap-4">
+            {profiles.map((profile) => (
+              <Card key={profile.id}>
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle className="text-lg">{profile.full_name}</CardTitle>
+                      <p className="text-sm text-gray-600">{profile.email}</p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      {getStatusBadge(profile.account_status)}
+                      <div className="flex items-center space-x-2">
+                        <Label htmlFor={`active-${profile.id}`}>Ενεργός</Label>
+                        <Switch
+                          id={`active-${profile.id}`}
+                          checked={profile.is_active}
+                          onCheckedChange={(checked) => handleToggleActive(profile.id, checked)}
+                        />
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <Label>Αιτούμενος Ρόλος:</Label>
-                  <p className="text-sm font-medium">
-                    {profile.requested_role ? USER_ROLES.find(r => r.value === profile.requested_role)?.label || profile.requested_role : 'Δεν έχει επιλεχθεί'}
-                  </p>
-                </div>
-                
-                {profile.account_status === 'pending_approval' && (
-                  <div className="flex space-x-2">
-                    <Select onValueChange={(role) => handleApproveUser(profile.id, role as UserRole)}>
-                      <SelectTrigger className="flex-1">
-                        <SelectValue placeholder="Επιλέξτε ρόλο για έγκριση" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {USER_ROLES.map(role => (
-                          <SelectItem key={role.value} value={role.value}>
-                            {role.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => handleRejectUser(profile.id)}
-                    >
-                      <XCircle className="h-4 w-4 mr-1" />
-                      Απόρριψη
-                    </Button>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <Label>Αιτούμενος Ρόλος:</Label>
+                      <p className="text-sm font-medium">
+                        {profile.requested_role ? USER_ROLES.find(r => r.value === profile.requested_role)?.label || profile.requested_role : 'Δεν έχει επιλεχθεί'}
+                      </p>
+                    </div>
+                    
+                    {profile.account_status === 'pending_approval' && (
+                      <div className="flex space-x-2">
+                        <Select onValueChange={(role) => handleApproveUser(profile.id, role as UserRole)}>
+                          <SelectTrigger className="flex-1">
+                            <SelectValue placeholder="Επιλέξτε ρόλο για έγκριση" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {USER_ROLES.map(role => (
+                              <SelectItem key={role.value} value={role.value}>
+                                {role.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleRejectUser(profile.id)}
+                        >
+                          <XCircle className="h-4 w-4 mr-1" />
+                          Απόρριψη
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

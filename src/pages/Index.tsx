@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { AuthPage } from '@/components/auth/AuthPage';
 import { Dashboard } from '@/components/Dashboard';
@@ -6,6 +5,8 @@ import { AdminPanel } from '@/components/AdminPanel';
 import { AuthProvider, useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Admission } from '@/types/hospital';
 import { toast } from '@/hooks/use-toast';
+import { Logo } from '@/components/ui/logo';
+import { Header } from '@/components/Header';
 
 function AppContent() {
   const { user, userRoles, loading } = useSupabaseAuth();
@@ -117,11 +118,7 @@ function AppContent() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="text-center max-w-md mx-auto p-8">
           <div className="mb-6">
-            <img 
-              src="/placeholder.svg" 
-              alt="251 ΓΝΑ Logo" 
-              className="h-16 w-16 object-contain mx-auto mb-4"
-            />
+            <Logo className="h-16 w-16 mx-auto mb-4" />
           </div>
           <h1 className="text-2xl font-bold text-gray-800 mb-4">
             251 Γενικό Νοσοκομείο Αεροπορίας
@@ -138,11 +135,16 @@ function AppContent() {
   }
 
   return (
-    <Dashboard 
-      admissions={admissions}
-      onNewAdmission={handleNewAdmission}
-      onUpdateAdmission={handleUpdateAdmission}
-    />
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <Dashboard 
+          admissions={admissions}
+          onNewAdmission={handleNewAdmission}
+          onUpdateAdmission={handleUpdateAdmission}
+        />
+      </div>
+    </div>
   );
 }
 
