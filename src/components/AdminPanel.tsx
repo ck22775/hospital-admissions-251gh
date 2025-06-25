@@ -9,18 +9,21 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { CheckCircle, XCircle, UserCheck, UserX } from 'lucide-react';
+import { Database } from '@/integrations/supabase/types';
+
+type UserRole = Database['public']['Enums']['user_role'];
 
 interface Profile {
   id: string;
   email: string;
   full_name: string;
-  requested_role: string;
+  requested_role: UserRole;
   account_status: string;
   is_active: boolean;
   created_at: string;
 }
 
-const USER_ROLES = [
+const USER_ROLES: { value: UserRole; label: string }[] = [
   { value: 'admin', label: 'Διαχειριστής' },
   { value: 'hospital_director', label: 'Διοικητής Νοσοκομείου' },
   { value: 'surgical_department_director', label: 'Διευθυντής Χειρουργικού Τομέα' },
@@ -59,7 +62,7 @@ export function AdminPanel() {
     }
   };
 
-  const handleApproveUser = async (userId: string, role: string) => {
+  const handleApproveUser = async (userId: string, role: UserRole) => {
     try {
       const { error } = await supabase.rpc('approve_user_account', {
         _user_id: userId,
@@ -181,13 +184,13 @@ export function AdminPanel() {
                 <div>
                   <Label>Αιτούμενος Ρόλος:</Label>
                   <p className="text-sm font-medium">
-                    {USER_ROLES.find(r => r.value === profile.requested_role)?.label || profile.requested_role}
+                    {profile.requested_role ? USER_ROLES.find(r => r.value === profile.requested_role)?.label || profile.requested_role : 'Δεν έχει επιλεχθεί'}
                   </p>
                 </div>
                 
                 {profile.account_status === 'pending_approval' && (
                   <div className="flex space-x-2">
-                    <Select onValueChange={(role) => handleApproveUser(profile.id, role)}>
+                    <Select onValueChange={(role) => handleApproveUser(profile.id, role as UserRole)}>
                       <SelectTrigger className="flex-1">
                         <SelectValue placeholder="Επιλέξτε ρόλο για έγκριση" />
                       </SelectTrigger>
