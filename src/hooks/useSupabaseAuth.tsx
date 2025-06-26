@@ -65,6 +65,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Function to fix existing admin accounts that are still pending
+  const fixPendingAdminAccounts = async () => {
+    try {
+      console.log('Checking for pending admin accounts to fix...');
+      
+      // Find profiles with admin requested_role but pending status
+      const { data: pendingAdmins, error } = await supabase
+        .from('profiles')
+        .select('id, email, requested_role')
+        .eq('requested_role', 'admin')
+        .eq('account_status', 'pending_approval');
+
+      if (error) {
+        console.error('Error fetching pending admins:', error);
+        return;
+      }
+
+      if (pendingAdmins && pendingAdmins.length > 0) {
+        console.log('Found pending admin accounts to fix:', pendingAdmins);
+        
+        for (const admin of pendingAdmins) {
+          // Approve the admin account using the RPC function
+          const { error: approveError } = await supabase.rpc('approve_user_account', {
+            _user_id: admin.id,
+            _role: 'admin'
+          });
+
+          if (approveError) {
+            console.error('Error approving admin account:', admin.email, approveError);
+          } else {
+            console.log('Successfully approved admin account:', admin.email);
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error fixing pending admin accounts:', error);
+    }
+  };
+
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -74,7 +113,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Fetch user roles with a slight delay to ensure profile is created
+          // Fix any pending admin accounts when user logs in
+          if (event === 'SIGNED_IN') {
+            await fixPendingAdminAccounts();
+          }
+          
+          // Fetch user roles with a delay to ensure profile is created/updated
           setTimeout(() => {
             fetchUserRoles(session.user.id);
           }, 1500);
@@ -87,12 +131,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       console.log('Initial session check:', session?.user?.email);
       setSession(session);
       setUser(session?.user ?? null);
       
       if (session?.user) {
+        // Fix any pending admin accounts on initial load
+        await fixPendingAdminAccounts();
         fetchUserRoles(session.user.id);
       }
       
