@@ -19,26 +19,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userRoles, setUserRoles] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const fetchUserRoles = async (userId: string) => {
+    try {
+      const { data: roles, error } = await supabase.rpc('get_user_roles', {
+        _user_id: userId
+      });
+      
+      if (error) {
+        console.error('Error fetching user roles:', error);
+        setUserRoles([]);
+        return;
+      }
+      
+      setUserRoles(roles?.map((r: any) => r.role) || []);
+    } catch (error) {
+      console.error('Error fetching user roles:', error);
+      setUserRoles([]);
+    }
+  };
+
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        console.log('Auth state changed:', event, session?.user?.email);
         setSession(session);
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Fetch user roles after login
-          setTimeout(async () => {
-            try {
-              const { data: roles } = await supabase.rpc('get_user_roles', {
-                _user_id: session.user.id
-              });
-              setUserRoles(roles?.map((r: any) => r.role) || []);
-            } catch (error) {
-              console.error('Error fetching user roles:', error);
-              setUserRoles([]);
-            }
-          }, 0);
+          // Fetch user roles after a short delay to ensure profile is created
+          setTimeout(() => {
+            fetchUserRoles(session.user.id);
+          }, 1000);
         } else {
           setUserRoles([]);
         }
@@ -49,8 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
+      console.log('Initial session check:', session?.user?.email);
       setSession(session);
       setUser(session?.user ?? null);
+      
+      if (session?.user) {
+        fetchUserRoles(session.user.id);
+      }
+      
       setLoading(false);
     });
 
