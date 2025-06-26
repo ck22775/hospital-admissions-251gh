@@ -1,7 +1,6 @@
 
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Logo } from '@/components/ui/logo';
 import { SignInForm } from './SignInForm';
@@ -9,6 +8,10 @@ import { SignUpForm } from './SignUpForm';
 
 export function AuthPage() {
   const [activeTab, setActiveTab] = useState('signin');
+
+  const handleSignUpSuccess = () => {
+    setActiveTab('signin');
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -34,7 +37,7 @@ export function AuthPage() {
               <SignInForm />
             </TabsContent>
             <TabsContent value="signup">
-              <SignUpForm />
+              <SignUpForm onSignUpSuccess={handleSignUpSuccess} />
             </TabsContent>
           </Tabs>
         </CardContent>

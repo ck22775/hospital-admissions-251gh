@@ -7,8 +7,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { USER_ROLES } from '@/constants/userRoles';
 import { useSignUpForm } from '@/hooks/useSignUpForm';
 
-export function SignUpForm() {
-  const { formData, setFormData, isLoading, error, handleSubmit } = useSignUpForm();
+interface SignUpFormProps {
+  onSignUpSuccess?: () => void;
+}
+
+export function SignUpForm({ onSignUpSuccess }: SignUpFormProps) {
+  const { formData, setFormData, isLoading, error, handleSubmit } = useSignUpForm(onSignUpSuccess);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">

@@ -21,6 +21,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUserRoles = async (userId: string) => {
     try {
+      console.log('Fetching roles for user:', userId);
+      
+      // First check if user profile exists and is approved
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('account_status, requested_role')
+        .eq('id', userId)
+        .single();
+
+      if (profileError) {
+        console.error('Error fetching profile:', profileError);
+        setUserRoles([]);
+        return;
+      }
+
+      console.log('User profile:', profile);
+
+      // If account is not approved, don't fetch roles
+      if (profile?.account_status !== 'approved') {
+        console.log('Account not approved, no roles assigned');
+        setUserRoles([]);
+        return;
+      }
+
+      // Fetch user roles
       const { data: roles, error } = await supabase.rpc('get_user_roles', {
         _user_id: userId
       });
@@ -31,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       
-      setUserRoles(roles?.map((r: any) => r.role) || []);
+      const rolesList = roles?.map((r: any) => r.role) || [];
+      console.log('User roles:', rolesList);
+      setUserRoles(rolesList);
     } catch (error) {
       console.error('Error fetching user roles:', error);
       setUserRoles([]);
@@ -47,10 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Fetch user roles after a short delay to ensure profile is created
+          // Fetch user roles with a slight delay to ensure profile is created
           setTimeout(() => {
             fetchUserRoles(session.user.id);
-          }, 1000);
+          }, 1500);
         } else {
           setUserRoles([]);
         }

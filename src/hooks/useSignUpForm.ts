@@ -11,7 +11,7 @@ interface SignUpFormData {
   requestedRole: string;
 }
 
-export function useSignUpForm() {
+export function useSignUpForm(onSignUpSuccess?: () => void) {
   const [formData, setFormData] = useState<SignUpFormData>({
     fullName: '',
     email: '',
@@ -75,11 +75,6 @@ export function useSignUpForm() {
         return;
       }
 
-      toast({
-        title: "Επιτυχής εγγραφή",
-        description: "Ο λογαριασμός σας δημιουργήθηκε και περιμένει έγκριση από διαχειριστή."
-      });
-
       // Reset form
       setFormData({
         fullName: '',
@@ -88,6 +83,17 @@ export function useSignUpForm() {
         confirmPassword: '',
         requestedRole: ''
       });
+
+      // Call the success callback to switch to login tab
+      if (onSignUpSuccess) {
+        onSignUpSuccess();
+      }
+
+      toast({
+        title: "Επιτυχής εγγραφή",
+        description: "Ο λογαριασμός σας δημιουργήθηκε. Παρακαλώ συνδεθείτε για να συνεχίσετε."
+      });
+
     } catch (err) {
       setError('Παρουσιάστηκε σφάλμα κατά την εγγραφή');
     } finally {
