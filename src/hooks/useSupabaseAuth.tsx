@@ -8,6 +8,7 @@ interface AuthContextType {
   session: Session | null;
   userRoles: string[];
   loading: boolean;
+  profileStatus: string | null;
   signOut: () => Promise<void>;
 }
 
@@ -17,13 +18,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [userRoles, setUserRoles] = useState<string[]>([]);
+  const [profileStatus, setProfileStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchUserRoles = async (userId: string) => {
+  const fetchUserProfile = async (userId: string) => {
     try {
-      console.log('Fetching roles for user:', userId);
+      console.log('Fetching profile for user:', userId);
       
-      // First check if user profile exists and is approved
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('account_status, requested_role')
@@ -32,19 +33,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (profileError) {
         console.error('Error fetching profile:', profileError);
-        setUserRoles([]);
-        return;
+        setProfileStatus('error');
+        return null;
       }
 
       console.log('User profile:', profile);
+      setProfileStatus(profile?.account_status || 'pending_approval');
+      return profile;
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+      setProfileStatus('error');
+      return null;
+    }
+  };
 
-      // If account is not approved, don't fetch roles
-      if (profile?.account_status !== 'approved') {
-        console.log('Account not approved, no roles assigned');
-        setUserRoles([]);
-        return;
-      }
-
+  const fetchUserRoles = async (userId: string) => {
+    try {
+      console.log('Fetching roles for user:', userId);
+      
       // Try to fetch user roles using the RPC function
       const { data: roles, error } = await supabase.rpc('get_user_roles', {
         _user_id: userId
@@ -65,38 +71,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const handleUserSession = async (session: Session | null) => {
+    setSession(session);
+    setUser(session?.user ?? null);
+    
+    if (session?.user) {
+      // First fetch profile to check account status
+      const profile = await fetchUserProfile(session.user.id);
+      
+      // Only fetch roles if account is approved
+      if (profile?.account_status === 'approved') {
+        await fetchUserRoles(session.user.id);
+      } else {
+        // Clear roles if account is not approved
+        setUserRoles([]);
+      }
+    } else {
+      setUserRoles([]);
+      setProfileStatus(null);
+    }
+    
+    setLoading(false);
+  };
+
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('Auth state changed:', event, session?.user?.email);
-        setSession(session);
-        setUser(session?.user ?? null);
-        
-        if (session?.user) {
-          // Fetch user roles with proper timing
-          setTimeout(() => {
-            fetchUserRoles(session.user.id);
-          }, 1000);
-        } else {
-          setUserRoles([]);
-        }
-        
-        setLoading(false);
+        await handleUserSession(session);
       }
     );
 
     // Check for existing session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       console.log('Initial session check:', session?.user?.email);
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      if (session?.user) {
-        fetchUserRoles(session.user.id);
-      }
-      
-      setLoading(false);
+      await handleUserSession(session);
     });
 
     return () => subscription.unsubscribe();
@@ -108,13 +118,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setSession(null);
       setUserRoles([]);
+      setProfileStatus(null);
     } catch (error) {
       console.error('Error signing out:', error);
     }
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, userRoles, loading, signOut }}>
+    <AuthContext.Provider value={{ user, session, userRoles, loading, profileStatus, signOut }}>
       {children}
     </AuthContext.Provider>
   );

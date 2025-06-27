@@ -371,6 +371,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_user_account: {
+        Args: {
+          _user_id: string
+          _role: Database["public"]["Enums"]["user_role"]
+        }
+        Returns: undefined
+      }
       get_department_director_role: {
         Args: { clinic_name: string }
         Returns: string
@@ -380,6 +387,10 @@ export type Database = {
         Returns: {
           role: Database["public"]["Enums"]["user_role"]
         }[]
+      }
+      is_admin: {
+        Args: { _user_id: string }
+        Returns: boolean
       }
       reject_user_account: {
         Args: { _user_id: string }

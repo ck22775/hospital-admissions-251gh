@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { AuthPage } from '@/components/auth/AuthPage';
 import { Dashboard } from '@/components/Dashboard';
@@ -9,7 +10,7 @@ import { Logo } from '@/components/ui/logo';
 import { Header } from '@/components/Header';
 
 function AppContent() {
-  const { user, userRoles, loading } = useSupabaseAuth();
+  const { user, userRoles, loading, profileStatus } = useSupabaseAuth();
   const [admissions, setAdmissions] = useState<Admission[]>([]);
 
   // Mock data for demonstration
@@ -112,8 +113,8 @@ function AppContent() {
     return <AdminPanel />;
   }
 
-  // Check if user account is approved
-  if (!userRoles.length) {
+  // Check account status using profileStatus instead of userRoles length
+  if (profileStatus === 'pending_approval') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="text-center max-w-md mx-auto p-8">
@@ -129,6 +130,39 @@ function AppContent() {
           <p className="text-sm text-gray-500">
             Θα ειδοποιηθείτε μόλις εγκριθεί ο λογαριασμός σας.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (profileStatus === 'rejected') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-red-100">
+        <div className="text-center max-w-md mx-auto p-8">
+          <div className="mb-6">
+            <Logo className="h-16 w-16 mx-auto mb-4" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800 mb-4">
+            251 Γενικό Νοσοκομείο Αεροπορίας
+          </h1>
+          <p className="text-gray-600 mb-4">
+            Ο λογαριασμός σας δεν εγκρίθηκε.
+          </p>
+          <p className="text-sm text-gray-500">
+            Παρακαλώ επικοινωνήστε με τη διοίκηση για περισσότερες πληροφορίες.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // If user is approved but has no roles yet, show a loading state
+  if (profileStatus === 'approved' && userRoles.length === 0) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Φόρτωση δικαιωμάτων χρήστη...</p>
         </div>
       </div>
     );
