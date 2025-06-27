@@ -1,27 +1,38 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
 
-const NotFound = () => {
-  const location = useLocation();
+import { Button } from '@/components/ui/button';
+import { Home, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Logo } from '@/components/ui/logo';
 
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
+export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="text-center max-w-md mx-auto p-8">
+        <div className="mb-8">
+          <Logo className="h-20 w-20 mx-auto mb-6" />
+          <h1 className="text-6xl font-bold text-gray-800 mb-4">404</h1>
+          <h2 className="text-2xl font-semibold text-gray-700 mb-4">
+            Η σελίδα δεν βρέθηκε
+          </h2>
+          <p className="text-gray-600 mb-8">
+            Η σελίδα που αναζητάτε δεν υπάρχει ή έχει μετακινηθεί.
+          </p>
+        </div>
+        
+        <div className="space-y-4">
+          <Button asChild className="w-full">
+            <Link to="/">
+              <Home className="mr-2 h-4 w-4" />
+              Επιστροφή στην Αρχική
+            </Link>
+          </Button>
+          
+          <Button variant="outline" onClick={() => window.history.back()} className="w-full">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Πίσω
+          </Button>
+        </div>
       </div>
     </div>
   );
-};
-
-export default NotFound;
+}

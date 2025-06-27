@@ -1,14 +1,20 @@
 
 import { Button } from '@/components/ui/button';
-import { LogOut } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Logo } from '@/components/ui/logo';
 
 export function Header() {
-  const { signOut } = useSupabaseAuth();
+  const { user, signOut, userRoles } = useSupabaseAuth();
 
-  const handleSignOut = async () => {
-    await signOut();
+  const getRoleDisplayName = (roles: string[]) => {
+    if (roles.includes('admin')) return 'Διαχειριστής';
+    if (roles.includes('hospital_director')) return 'Διοικητής Νοσοκομείου';
+    if (roles.some(role => role.includes('department_director'))) return 'Διευθυντής Τομέα';
+    if (roles.some(role => role.includes('clinic_director'))) return 'Διευθυντής Κλινικής';
+    if (roles.some(role => role.includes('doctor'))) return 'Ιατρός';
+    if (roles.includes('receptionist')) return 'Γραμματέας';
+    return 'Χρήστης';
   };
 
   return (
@@ -18,24 +24,37 @@ export function Header() {
           <div className="flex items-center space-x-4">
             <Logo className="h-10 w-10" />
             <div>
-              <h1 className="text-lg font-semibold text-gray-900">
+              <h1 className="text-xl font-semibold text-gray-900">
                 251 Γενικό Νοσοκομείο Αεροπορίας
               </h1>
-              <p className="text-sm text-gray-600">
-                Σύστημα Διαχείρισης Εισαγωγών
-              </p>
+              <p className="text-sm text-gray-600">Σύστημα Διαχείρισης Εισαγωγών</p>
             </div>
           </div>
           
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleSignOut}
-            className="flex items-center space-x-2"
-          >
-            <LogOut className="h-4 w-4" />
-            <span>Αποσύνδεση</span>
-          </Button>
+          {user && (
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2 text-sm text-gray-700">
+                <User className="h-4 w-4" />
+                <div className="text-right">
+                  <p className="font-medium">{user.email}</p>
+                  {userRoles.length > 0 && (
+                    <p className="text-xs text-gray-500">
+                      {getRoleDisplayName(userRoles)}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={signOut}
+                className="flex items-center space-x-2"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Αποσύνδεση</span>
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </header>

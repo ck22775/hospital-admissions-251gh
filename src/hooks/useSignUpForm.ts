@@ -38,6 +38,11 @@ export function useSignUpForm(onSignUpSuccess?: () => void) {
       return false;
     }
 
+    if (!formData.fullName.trim()) {
+      setError('Παρακαλώ εισάγετε το πλήρες όνομα');
+      return false;
+    }
+
     return true;
   };
 
@@ -75,13 +80,22 @@ export function useSignUpForm(onSignUpSuccess?: () => void) {
         
         if (error.message.includes('User already registered')) {
           setError('Αυτό το email είναι ήδη εγγεγραμμένο');
-        } else if (error.message.includes('Database error')) {
-          console.error('Database error during signup - this should have been fixed');
-          setError('Σφάλμα βάσης δεδομένων. Παρακαλώ δοκιμάστε ξανά.');
+        } else if (error.message.includes('Database error') || error.message.includes('enum')) {
+          console.error('Database/enum error during signup');
+          setError('Σφάλμα βάσης δεδομένων. Παρακαλώ επικοινωνήστε με τον διαχειριστή.');
+        } else if (error.message.includes('Invalid input')) {
+          setError('Μη έγκυρα στοιχεία. Παρακαλώ ελέγξτε τα πεδία.');
         } else {
-          setError(error.message);
+          setError(`Σφάλμα εγγραφής: ${error.message}`);
         }
         return;
+      }
+
+      if (data?.user && !data?.user?.email_confirmed_at) {
+        toast({
+          title: "Επιτυχής εγγραφή",
+          description: "Παρακαλώ ελέγξτε το email σας για επιβεβαίωση και στη συνέχεια συνδεθείτε."
+        });
       }
 
       // Reset form
@@ -98,14 +112,9 @@ export function useSignUpForm(onSignUpSuccess?: () => void) {
         onSignUpSuccess();
       }
 
-      toast({
-        title: "Επιτυχής εγγραφή",
-        description: "Ο λογαριασμός σας δημιουργήθηκε. Παρακαλώ συνδεθείτε για να συνεχίσετε."
-      });
-
     } catch (err) {
       console.error('Signup catch error:', err);
-      setError('Παρουσιάστηκε σφάλμα κατά την εγγραφή');
+      setError('Παρουσιάστηκε απροσδόκητο σφάλμα κατά την εγγραφή');
     } finally {
       setIsLoading(false);
     }

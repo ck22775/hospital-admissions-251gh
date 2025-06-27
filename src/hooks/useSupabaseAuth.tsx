@@ -74,10 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
         
         if (session?.user) {
-          // Fetch user roles with a delay to ensure profile is created/updated
+          // Fetch user roles with proper timing
           setTimeout(() => {
             fetchUserRoles(session.user.id);
-          }, 1500);
+          }, 1000);
         } else {
           setUserRoles([]);
         }
@@ -103,10 +103,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setSession(null);
-    setUserRoles([]);
+    try {
+      await supabase.auth.signOut();
+      setUser(null);
+      setSession(null);
+      setUserRoles([]);
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
   };
 
   return (

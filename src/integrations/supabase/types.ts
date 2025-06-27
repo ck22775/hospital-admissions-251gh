@@ -291,33 +291,33 @@ export type Database = {
       profiles: {
         Row: {
           account_status: string | null
-          created_at: string
+          created_at: string | null
           email: string
           full_name: string | null
           id: string
           is_active: boolean | null
           requested_role: Database["public"]["Enums"]["user_role"] | null
-          updated_at: string
+          updated_at: string | null
         }
         Insert: {
           account_status?: string | null
-          created_at?: string
+          created_at?: string | null
           email: string
           full_name?: string | null
           id: string
           is_active?: boolean | null
           requested_role?: Database["public"]["Enums"]["user_role"] | null
-          updated_at?: string
+          updated_at?: string | null
         }
         Update: {
           account_status?: string | null
-          created_at?: string
+          created_at?: string | null
           email?: string
           full_name?: string | null
           id?: string
           is_active?: boolean | null
           requested_role?: Database["public"]["Enums"]["user_role"] | null
-          updated_at?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -371,13 +371,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      approve_user_account: {
-        Args: {
-          _user_id: string
-          _role: Database["public"]["Enums"]["user_role"]
-        }
-        Returns: undefined
-      }
       get_department_director_role: {
         Args: { clinic_name: string }
         Returns: string
@@ -387,13 +380,6 @@ export type Database = {
         Returns: {
           role: Database["public"]["Enums"]["user_role"]
         }[]
-      }
-      has_role: {
-        Args: {
-          _user_id: string
-          _role: Database["public"]["Enums"]["user_role"]
-        }
-        Returns: boolean
       }
       reject_user_account: {
         Args: { _user_id: string }

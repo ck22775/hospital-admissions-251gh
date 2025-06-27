@@ -1,13 +1,11 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { XCircle } from 'lucide-react';
-import { USER_ROLES } from '@/constants/userRoles';
 import { Database } from '@/integrations/supabase/types';
+import { USER_ROLES } from '@/constants/userRoles';
 
 type UserRole = Database['public']['Enums']['user_role'];
 
@@ -23,22 +21,26 @@ interface Profile {
 
 interface UserCardProps {
   profile: Profile;
-  onApproveUser: (userId: string, role: UserRole) => void;
-  onRejectUser: (userId: string) => void;
-  onToggleActive: (userId: string, isActive: boolean) => void;
+  onApproveUser: (userId: string, role: UserRole) => Promise<void>;
+  onRejectUser: (userId: string) => Promise<void>;
+  onToggleActive: (userId: string, isActive: boolean) => Promise<void>;
 }
 
 export function UserCard({ profile, onApproveUser, onRejectUser, onToggleActive }: UserCardProps) {
+  const getRoleLabel = (role: UserRole) => {
+    const roleObj = USER_ROLES.find(r => r.value === role);
+    return roleObj?.label || role;
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'pending_approval':
-        return <Badge variant="outline" className="text-yellow-600">Εκκρεμεί</Badge>;
       case 'approved':
-        return <Badge variant="outline" className="text-green-600">Εγκεκριμένος</Badge>;
+        return <Badge variant="default" className="bg-green-500">Εγκεκριμένος</Badge>;
       case 'rejected':
-        return <Badge variant="outline" className="text-red-600">Απορριφθείς</Badge>;
+        return <Badge variant="destructive">Απορριφθείς</Badge>;
+      case 'pending_approval':
       default:
-        return <Badge variant="outline">{status}</Badge>;
+        return <Badge variant="secondary">Εκκρεμής</Badge>;
     }
   };
 
@@ -47,55 +49,50 @@ export function UserCard({ profile, onApproveUser, onRejectUser, onToggleActive 
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>
-            <CardTitle className="text-lg">{profile.full_name}</CardTitle>
+            <CardTitle className="text-lg">{profile.full_name || 'Χωρίς όνομα'}</CardTitle>
             <p className="text-sm text-gray-600">{profile.email}</p>
           </div>
-          <div className="flex items-center space-x-2">
-            {getStatusBadge(profile.account_status)}
-            <div className="flex items-center space-x-2">
-              <Label htmlFor={`active-${profile.id}`}>Ενεργός</Label>
-              <Switch
-                id={`active-${profile.id}`}
-                checked={profile.is_active}
-                onCheckedChange={(checked) => onToggleActive(profile.id, checked)}
-              />
-            </div>
-          </div>
+          {getStatusBadge(profile.account_status)}
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div>
-            <Label>Αιτούμενος Ρόλος:</Label>
-            <p className="text-sm font-medium">
-              {profile.requested_role ? USER_ROLES.find(r => r.value === profile.requested_role)?.label || profile.requested_role : 'Δεν έχει επιλεχθεί'}
-            </p>
+      <CardContent className="space-y-4">
+        <div>
+          <Label className="text-sm font-medium">Αιτούμενος Ρόλος:</Label>
+          <p className="text-sm">{profile.requested_role ? getRoleLabel(profile.requested_role) : 'Δεν έχει οριστεί'}</p>
+        </div>
+
+        <div className="flex items-center space-x-2">
+          <Switch
+            id={`active-${profile.id}`}
+            checked={profile.is_active}
+            onCheckedChange={(checked) => onToggleActive(profile.id, checked)}
+          />
+          <Label htmlFor={`active-${profile.id}`}>
+            {profile.is_active ? 'Ενεργός' : 'Ανενεργός'}
+          </Label>
+        </div>
+
+        {profile.account_status === 'pending_approval' && (
+          <div className="flex space-x-2">
+            <Button
+              onClick={() => profile.requested_role && onApproveUser(profile.id, profile.requested_role)}
+              className="flex-1 bg-green-600 hover:bg-green-700"
+              disabled={!profile.requested_role}
+            >
+              Έγκριση
+            </Button>
+            <Button
+              onClick={() => onRejectUser(profile.id)}
+              variant="destructive"
+              className="flex-1"
+            >
+              Απόρριψη
+            </Button>
           </div>
-          
-          {profile.account_status === 'pending_approval' && (
-            <div className="flex space-x-2">
-              <Select onValueChange={(role) => onApproveUser(profile.id, role as UserRole)}>
-                <SelectTrigger className="flex-1">
-                  <SelectValue placeholder="Επιλέξτε ρόλο για έγκριση" />
-                </SelectTrigger>
-                <SelectContent>
-                  {USER_ROLES.map(role => (
-                    <SelectItem key={role.value} value={role.value}>
-                      {role.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => onRejectUser(profile.id)}
-              >
-                <XCircle className="h-4 w-4 mr-1" />
-                Απόρριψη
-              </Button>
-            </div>
-          )}
+        )}
+
+        <div className="text-xs text-gray-500">
+          Δημιουργήθηκε: {new Date(profile.created_at).toLocaleDateString('el-GR')}
         </div>
       </CardContent>
     </Card>
