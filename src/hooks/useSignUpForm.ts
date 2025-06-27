@@ -52,9 +52,11 @@ export function useSignUpForm(onSignUpSuccess?: () => void) {
     }
 
     try {
+      console.log('Attempting signup with role:', formData.requestedRole);
+      
       const redirectUrl = `${window.location.origin}/auth`;
       
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
         options: {
@@ -66,9 +68,16 @@ export function useSignUpForm(onSignUpSuccess?: () => void) {
         }
       });
 
+      console.log('Signup response:', { data, error });
+
       if (error) {
+        console.error('Signup error:', error);
+        
         if (error.message.includes('User already registered')) {
           setError('Αυτό το email είναι ήδη εγγεγραμμένο');
+        } else if (error.message.includes('Database error')) {
+          console.error('Database error during signup - this should have been fixed');
+          setError('Σφάλμα βάσης δεδομένων. Παρακαλώ δοκιμάστε ξανά.');
         } else {
           setError(error.message);
         }
@@ -95,6 +104,7 @@ export function useSignUpForm(onSignUpSuccess?: () => void) {
       });
 
     } catch (err) {
+      console.error('Signup catch error:', err);
       setError('Παρουσιάστηκε σφάλμα κατά την εγγραφή');
     } finally {
       setIsLoading(false);
