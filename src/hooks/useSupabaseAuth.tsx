@@ -33,17 +33,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (profileError) {
         console.error('Error fetching profile:', profileError);
-        setProfileStatus('error');
-        return null;
+        setProfileStatus('pending_approval'); // Default status instead of error
+        return { account_status: 'pending_approval' };
       }
 
       console.log('User profile:', profile);
-      setProfileStatus(profile?.account_status || 'pending_approval');
-      return profile;
+      const status = profile?.account_status || 'pending_approval';
+      setProfileStatus(status);
+      return { account_status: status };
     } catch (error) {
       console.error('Error fetching user profile:', error);
-      setProfileStatus('error');
-      return null;
+      setProfileStatus('pending_approval'); // Default status
+      return { account_status: 'pending_approval' };
     }
   };
 
@@ -51,7 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       console.log('Fetching roles for user:', userId);
       
-      // Try to fetch user roles using the RPC function
       const { data: roles, error } = await supabase.rpc('get_user_roles', {
         _user_id: userId
       });
@@ -73,32 +73,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const handleUserSession = async (session: Session | null) => {
     console.log('Handling user session:', session?.user?.email);
-    setSession(session);
-    setUser(session?.user ?? null);
     
-    if (session?.user) {
-      try {
-        // First fetch profile to check account status
+    try {
+      setSession(session);
+      setUser(session?.user ?? null);
+      
+      if (session?.user) {
+        // Fetch profile first
         const profile = await fetchUserProfile(session.user.id);
         
         // Only fetch roles if account is approved
         if (profile?.account_status === 'approved') {
           await fetchUserRoles(session.user.id);
         } else {
-          // Clear roles if account is not approved
           setUserRoles([]);
         }
-      } catch (error) {
-        console.error('Error in handleUserSession:', error);
-        setProfileStatus('error');
+      } else {
         setUserRoles([]);
-      } finally {
-        // Always set loading to false after processing
-        setLoading(false);
+        setProfileStatus(null);
       }
-    } else {
+    } catch (error) {
+      console.error('Error in handleUserSession:', error);
+      setProfileStatus('pending_approval');
       setUserRoles([]);
-      setProfileStatus(null);
+    } finally {
+      // ALWAYS clear loading, no matter what happens
+      console.log('Setting loading to false');
       setLoading(false);
     }
   };
@@ -106,32 +106,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        console.log('Auth state changed:', event, session?.user?.email);
-        if (mounted) {
-          await handleUserSession(session);
-        }
-      }
-    );
-
-    // Check for existing session
     const initializeAuth = async () => {
       try {
+        // Set up auth state listener first
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+          async (event, session) => {
+            console.log('Auth state changed:', event, session?.user?.email);
+            if (mounted) {
+              await handleUserSession(session);
+            }
+          }
+        );
+
+        // Check for existing session
         const { data: { session }, error } = await supabase.auth.getSession();
         if (error) {
           console.error('Error getting initial session:', error);
-          if (mounted) {
-            setLoading(false);
-          }
-          return;
-        }
-        
-        console.log('Initial session check:', session?.user?.email);
-        if (mounted) {
+        } else {
+          console.log('Initial session check:', session?.user?.email);
           await handleUserSession(session);
         }
+
+        return () => {
+          mounted = false;
+          subscription.unsubscribe();
+        };
       } catch (error) {
         console.error('Error initializing auth:', error);
         if (mounted) {
@@ -140,11 +139,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    initializeAuth();
-
+    const cleanup = initializeAuth();
+    
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      cleanup.then(cleanupFn => cleanupFn?.());
     };
   }, []);
 
