@@ -13,6 +13,8 @@ function AppContent() {
   const { user, userRoles, loading, profileStatus } = useSupabaseAuth();
   const [admissions, setAdmissions] = useState<Admission[]>([]);
 
+  console.log('AppContent render:', { user: user?.email, userRoles, loading, profileStatus });
+
   // Mock data for demonstration
   useEffect(() => {
     const mockAdmissions: Admission[] = [
@@ -94,6 +96,7 @@ function AppContent() {
   };
 
   if (loading) {
+    console.log('Showing loading screen');
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -105,16 +108,21 @@ function AppContent() {
   }
 
   if (!user) {
+    console.log('No user, showing auth page');
     return <AuthPage />;
   }
 
+  console.log('User found:', user.email, 'Roles:', userRoles, 'Status:', profileStatus);
+
   // Show admin panel for admin users
   if (userRoles.includes('admin')) {
+    console.log('Showing admin panel');
     return <AdminPanel />;
   }
 
   // Check account status using profileStatus instead of userRoles length
   if (profileStatus === 'pending_approval') {
+    console.log('Showing pending approval screen');
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="text-center max-w-md mx-auto p-8">
@@ -136,6 +144,7 @@ function AppContent() {
   }
 
   if (profileStatus === 'rejected') {
+    console.log('Showing rejected screen');
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-red-100">
         <div className="text-center max-w-md mx-auto p-8">
@@ -158,6 +167,7 @@ function AppContent() {
 
   // If user is approved but has no roles yet, show a loading state
   if (profileStatus === 'approved' && userRoles.length === 0) {
+    console.log('Approved but no roles, showing loading');
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -168,6 +178,7 @@ function AppContent() {
     );
   }
 
+  console.log('Showing dashboard');
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
