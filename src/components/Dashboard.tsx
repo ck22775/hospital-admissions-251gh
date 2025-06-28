@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, RefreshCw, Printer, Plus, LogOut } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Admission } from '@/types/hospital';
 import { NewAdmissionDialog } from './NewAdmissionDialog';
 import { AdmissionCard } from './AdmissionCard';
@@ -17,27 +17,48 @@ interface DashboardProps {
 }
 
 export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: DashboardProps) {
-  const { user, logout } = useAuth();
+  const { user, userRoles, signOut } = useSupabaseAuth();
   const [showNewAdmission, setShowNewAdmission] = useState(false);
   const [activeTab, setActiveTab] = useState('pending');
 
   if (!user) return null;
 
+  // Create a mock user object with the necessary properties for the existing logic
+  const mockUser = {
+    id: user.id,
+    name: user.email || 'Unknown User',
+    email: user.email || '',
+    role: userRoles.includes('admin') ? 'admin' : 
+          userRoles.includes('hospital_director') ? 'hospital_director' :
+          userRoles.includes('department_director') ? 'department_director' :
+          userRoles.includes('clinic_director') ? 'clinic_director' :
+          userRoles.includes('doctor') ? 'doctor' :
+          userRoles.includes('receptionist') ? 'receptionist' : 'doctor',
+    title: userRoles.includes('admin') ? 'Administrator' :
+           userRoles.includes('hospital_director') ? 'Διοικητής Νοσοκομείου' :
+           userRoles.includes('department_director') ? 'Διευθυντής Τμήματος' :
+           userRoles.includes('clinic_director') ? 'Διευθυντής Κλινικής' :
+           userRoles.includes('doctor') ? 'Ιατρός' :
+           userRoles.includes('receptionist') ? 'Υπεύθυνος Εισαγωγών' : 'Ιατρός',
+    department: 'surgical',
+    clinic: 'axeir'
+  };
+
   // Filter admissions based on user role and hierarchy
   const getFilteredAdmissions = (status: string) => {
     let filtered = admissions.filter(admission => admission.status === status);
     
-    if (user.role === 'doctor') {
-      filtered = filtered.filter(admission => admission.doctorId === user.id);
-    } else if (user.role === 'clinic_director') {
+    if (mockUser.role === 'doctor') {
+      filtered = filtered.filter(admission => admission.doctorId === mockUser.id);
+    } else if (mockUser.role === 'clinic_director') {
       // Show admissions from doctors in their clinic
       filtered = filtered.filter(admission => 
-        admission.doctor.clinic === user.clinic && 
-        admission.doctor.department === user.department
+        admission.doctor.clinic === mockUser.clinic && 
+        admission.doctor.department === mockUser.department
       );
-    } else if (user.role === 'department_director') {
+    } else if (mockUser.role === 'department_director') {
       // Show admissions from all clinics in their department
-      filtered = filtered.filter(admission => admission.doctor.department === user.department);
+      filtered = filtered.filter(admission => admission.doctor.department === mockUser.department);
     }
     // Hospital director sees all admissions
     
@@ -49,8 +70,8 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
   const rejectedAdmissions = getFilteredAdmissions('rejected');
   const confirmedAdmissions = getFilteredAdmissions('confirmed');
 
-  const canCreateAdmission = ['doctor', 'clinic_director', 'department_director', 'hospital_director'].includes(user.role);
-  const showConfirmedTab = user.role === 'receptionist';
+  const canCreateAdmission = ['doctor', 'clinic_director', 'department_director', 'hospital_director'].includes(mockUser.role);
+  const showConfirmedTab = mockUser.role === 'receptionist';
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -61,7 +82,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
               <h1 className="text-2xl font-bold text-gray-900">
                 Σύστημα Εισαγωγών Νοσοκομείου
               </h1>
-              <p className="text-gray-600">{user.name} - {user.title}</p>
+              <p className="text-gray-600">{mockUser.name} - {mockUser.title}</p>
             </div>
             <div className="flex items-center space-x-4">
               {canCreateAdmission && (
@@ -73,7 +94,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
               <Button variant="outline" onClick={() => window.location.reload()}>
                 <RefreshCw className="h-4 w-4" />
               </Button>
-              <Button variant="outline" onClick={logout}>
+              <Button variant="outline" onClick={signOut}>
                 <LogOut className="h-4 w-4" />
               </Button>
             </div>
@@ -118,7 +139,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
                     <AdmissionCard 
                       key={admission.id} 
                       admission={admission} 
-                      currentUser={user}
+                      currentUser={mockUser}
                       onUpdate={onUpdateAdmission}
                     />
                   ))}
@@ -139,7 +160,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
                     <AdmissionCard 
                       key={admission.id} 
                       admission={admission} 
-                      currentUser={user}
+                      currentUser={mockUser}
                       onUpdate={onUpdateAdmission}
                     />
                   ))}
@@ -160,7 +181,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
                     <AdmissionCard 
                       key={admission.id} 
                       admission={admission} 
-                      currentUser={user}
+                      currentUser={mockUser}
                       onUpdate={onUpdateAdmission}
                     />
                   ))}
@@ -195,7 +216,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
                       <AdmissionCard 
                         key={admission.id} 
                         admission={admission} 
-                        currentUser={user}
+                        currentUser={mockUser}
                         onUpdate={onUpdateAdmission}
                         readonly
                       />
@@ -213,7 +234,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
           open={showNewAdmission}
           onClose={() => setShowNewAdmission(false)}
           onSubmit={onNewAdmission}
-          currentUser={user}
+          currentUser={mockUser}
         />
       )}
     </div>

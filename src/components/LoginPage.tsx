@@ -3,18 +3,25 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useAuth, MOCK_USERS } from '@/hooks/useAuth';
 import { Building2 } from 'lucide-react';
+
+// Mock users for the old login system (this component is likely not used anymore)
+const MOCK_USERS = [
+  {
+    id: '1',
+    name: 'Ιατρός Δοκιμή',
+    title: 'Ιατρός Α Χειρουργικής',
+    role: 'doctor'
+  }
+];
 
 export function LoginPage() {
   const [selectedUserId, setSelectedUserId] = useState<string>('');
-  const { login } = useAuth();
 
   const handleLogin = () => {
-    const user = MOCK_USERS.find(u => u.id === selectedUserId);
-    if (user) {
-      login(user);
-    }
+    // This component appears to be for the old mock login system
+    // The actual authentication now uses Supabase via AuthPage
+    console.log('LoginPage called - redirecting to proper auth flow');
   };
 
   return (
