@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, RefreshCw, Printer, Plus, LogOut } from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
-import { Admission } from '@/types/hospital';
+import { Admission, User } from '@/types/hospital';
 import { NewAdmissionDialog } from './NewAdmissionDialog';
 import { AdmissionCard } from './AdmissionCard';
 
@@ -23,23 +23,31 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
 
   if (!user) return null;
 
+  // Determine user role based on userRoles array
+  const getUserRole = (): User['role'] => {
+    if (userRoles.includes('admin')) return 'admin';
+    if (userRoles.includes('hospital_director')) return 'hospital_director';
+    if (userRoles.includes('department_director')) return 'department_director';
+    if (userRoles.includes('clinic_director')) return 'clinic_director';
+    if (userRoles.includes('receptionist')) return 'receptionist';
+    return 'doctor'; // default fallback
+  };
+
+  const getUserTitle = (): string => {
+    if (userRoles.includes('admin')) return 'Administrator';
+    if (userRoles.includes('hospital_director')) return 'Διοικητής Νοσοκομείου';
+    if (userRoles.includes('department_director')) return 'Διευθυντής Τμήματος';
+    if (userRoles.includes('clinic_director')) return 'Διευθυντής Κλινικής';
+    if (userRoles.includes('receptionist')) return 'Υπεύθυνος Εισαγωγών';
+    return 'Ιατρός'; // default fallback
+  };
+
   // Create a mock user object with the necessary properties for the existing logic
-  const mockUser = {
+  const mockUser: User = {
     id: user.id,
     name: user.email || 'Unknown User',
-    email: user.email || '',
-    role: userRoles.includes('admin') ? 'admin' : 
-          userRoles.includes('hospital_director') ? 'hospital_director' :
-          userRoles.includes('department_director') ? 'department_director' :
-          userRoles.includes('clinic_director') ? 'clinic_director' :
-          userRoles.includes('doctor') ? 'doctor' :
-          userRoles.includes('receptionist') ? 'receptionist' : 'doctor',
-    title: userRoles.includes('admin') ? 'Administrator' :
-           userRoles.includes('hospital_director') ? 'Διοικητής Νοσοκομείου' :
-           userRoles.includes('department_director') ? 'Διευθυντής Τμήματος' :
-           userRoles.includes('clinic_director') ? 'Διευθυντής Κλινικής' :
-           userRoles.includes('doctor') ? 'Ιατρός' :
-           userRoles.includes('receptionist') ? 'Υπεύθυνος Εισαγωγών' : 'Ιατρός',
+    role: getUserRole(),
+    title: getUserTitle(),
     department: 'surgical',
     clinic: 'axeir'
   };
