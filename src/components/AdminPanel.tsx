@@ -1,10 +1,34 @@
 
 import { Header } from '@/components/Header';
 import { UserCard } from '@/components/admin/UserCard';
+import { UserEditDialog } from '@/components/admin/UserEditDialog';
 import { useAdminPanel } from '@/hooks/useAdminPanel';
+import { useState } from 'react';
+import { Database } from '@/integrations/supabase/types';
+
+type UserRole = Database['public']['Enums']['user_role'];
+
+interface Profile {
+  id: string;
+  email: string;
+  full_name: string;
+  requested_role: UserRole;
+  account_status: string;
+  is_active: boolean;
+  created_at: string;
+}
 
 export function AdminPanel() {
   const { profiles, loading, handleApproveUser, handleRejectUser, handleToggleActive } = useAdminPanel();
+  const [editingUser, setEditingUser] = useState<Profile | null>(null);
+
+  const handleEditUser = (profile: Profile) => {
+    setEditingUser(profile);
+  };
+
+  const handleCloseEdit = () => {
+    setEditingUser(null);
+  };
 
   if (loading) {
     return <div className="flex justify-center p-8">Φόρτωση...</div>;
@@ -25,11 +49,21 @@ export function AdminPanel() {
                 onApproveUser={handleApproveUser}
                 onRejectUser={handleRejectUser}
                 onToggleActive={handleToggleActive}
+                onEditUser={handleEditUser}
               />
             ))}
           </div>
         </div>
       </div>
+
+      {editingUser && (
+        <UserEditDialog
+          open={!!editingUser}
+          onClose={handleCloseEdit}
+          profile={editingUser}
+          onSave={handleCloseEdit}
+        />
+      )}
     </div>
   );
 }

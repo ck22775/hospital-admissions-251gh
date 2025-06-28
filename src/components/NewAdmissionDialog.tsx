@@ -22,11 +22,9 @@ interface NewAdmissionDialogProps {
   currentUser: User;
 }
 
-interface ICD10Diagnosis {
+interface Diagnosis {
   id: string;
-  code: string;
-  description: string;
-  category: string;
+  diagnosis_name: string;
 }
 
 interface HospitalClinic {
@@ -42,33 +40,33 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
     patientLastName: '',
     patientAmka: '',
     patientType: '' as Patient['type'] | '',
-    gender: '',
-    dateOfBirth: new Date(),
     admissionDate: new Date(),
     diagnosis: '',
     clinic: '',
-    admissionType: 'Προγραμματισμένη'
+    admissionType: 'Προγραμματισμένη',
+    treatingDoctor: currentUser.name // New field for treating doctor
   });
 
-  const [diagnoses, setDiagnoses] = useState<ICD10Diagnosis[]>([]);
+  const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
   const [clinics, setClinics] = useState<HospitalClinic[]>([]);
   const [openDiagnosisCombobox, setOpenDiagnosisCombobox] = useState(false);
-  const [openClinicCombobox, setOpenClinicCombobox] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     if (open) {
       fetchDiagnoses();
       fetchClinics();
+      // Set treating doctor to current user's name
+      setFormData(prev => ({ ...prev, treatingDoctor: currentUser.name }));
     }
-  }, [open]);
+  }, [open, currentUser.name]);
 
   const fetchDiagnoses = async () => {
     try {
       const { data, error } = await supabase
-        .from('icd10_diagnoses')
+        .from('diagnosis')
         .select('*')
-        .order('code');
+        .order('diagnosis_name');
       
       if (error) throw error;
       setDiagnoses(data || []);
@@ -92,8 +90,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
   };
 
   const filteredDiagnoses = diagnoses.filter(diagnosis =>
-    diagnosis.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    diagnosis.description.toLowerCase().includes(searchTerm.toLowerCase())
+    diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -106,7 +103,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
     const patient: Patient = {
       id: Date.now().toString(),
       name: `${formData.patientFirstName} ${formData.patientLastName}`,
-      phone: '', // Removed phone field as requested
+      phone: '', // Phone field removed as requested
       amka: formData.patientAmka,
       type: formData.patientType as Patient['type']
     };
@@ -130,7 +127,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
       clinicDirectorId: '', // This would be determined by the system
       departmentDirectorId: '', // This would be determined by the system
       admissionDate: formData.admissionDate,
-      reason: selectedDiagnosis ? `${selectedDiagnosis.code} - ${selectedDiagnosis.description}` : '',
+      reason: selectedDiagnosis ? selectedDiagnosis.diagnosis_name : '',
       status: patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' ? 'pending' : 'approved',
       surgery: false,
       workflow: [initialWorkflowStep]
@@ -145,12 +142,11 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
       patientLastName: '',
       patientAmka: '',
       patientType: '',
-      gender: '',
-      dateOfBirth: new Date(),
       admissionDate: new Date(),
       diagnosis: '',
       clinic: '',
-      admissionType: 'Προγραμματισμένη'
+      admissionType: 'Προγραμματισμένη',
+      treatingDoctor: currentUser.name
     });
   };
 
@@ -165,11 +161,6 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
     'Προγραμματισμένη',
     'Έκτακτη',
     'Διακομιδή'
-  ];
-
-  const genderOptions = [
-    { value: 'male', label: 'Άνδρας' },
-    { value: 'female', label: 'Γυναίκα' }
   ];
 
   return (
@@ -214,53 +205,6 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
             </div>
             
             <div>
-              <Label>Φύλο</Label>
-              <Select onValueChange={(value) => setFormData({ ...formData, gender: value })}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Επιλέξτε φύλο" />
-                </SelectTrigger>
-                <SelectContent>
-                  {genderOptions.map(option => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label>Ημερομηνία Γέννησης</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !formData.dateOfBirth && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formData.dateOfBirth ? 
-                      format(formData.dateOfBirth, 'dd/MM/yyyy', { locale: el }) : 
-                      "Επιλέξτε ημερομηνία"
-                    }
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={formData.dateOfBirth}
-                    onSelect={(date) => date && setFormData({ ...formData, dateOfBirth: date })}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            <div>
               <Label>Τύπος Ασθενούς *</Label>
               <Select onValueChange={(value) => setFormData({ ...formData, patientType: value as Patient['type'] })}>
                 <SelectTrigger>
@@ -278,7 +222,17 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
           </div>
 
           <div>
-            <Label>Διάγνωση Εισαγωγής (ICD10) *</Label>
+            <Label htmlFor="treatingDoctor">Θεράπων Ιατρός</Label>
+            <Input
+              id="treatingDoctor"
+              value={formData.treatingDoctor}
+              readOnly
+              className="bg-gray-100"
+            />
+          </div>
+
+          <div>
+            <Label>Διάγνωση Εισαγωγής *</Label>
             <Popover open={openDiagnosisCombobox} onOpenChange={setOpenDiagnosisCombobox}>
               <PopoverTrigger asChild>
                 <Button
@@ -288,7 +242,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
                   className="w-full justify-between"
                 >
                   {formData.diagnosis
-                    ? diagnoses.find(d => d.id === formData.diagnosis)?.code + ' - ' + diagnoses.find(d => d.id === formData.diagnosis)?.description
+                    ? diagnoses.find(d => d.id === formData.diagnosis)?.diagnosis_name
                     : "Αναζήτηση διάγνωσης..."}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
@@ -320,8 +274,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
                             )}
                           />
                           <div>
-                            <div className="font-medium">{diagnosis.code}</div>
-                            <div className="text-sm text-gray-600">{diagnosis.description}</div>
+                            <div className="font-medium">{diagnosis.diagnosis_name}</div>
                           </div>
                         </CommandItem>
                       ))}

@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, RefreshCw, Printer, Plus, LogOut } from 'lucide-react';
+import { Calendar, RefreshCw, Printer, Plus } from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Admission, User } from '@/types/hospital';
 import { NewAdmissionDialog } from './NewAdmissionDialog';
@@ -17,7 +17,7 @@ interface DashboardProps {
 }
 
 export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: DashboardProps) {
-  const { user, userRoles, signOut } = useSupabaseAuth();
+  const { user, userRoles } = useSupabaseAuth();
   const [showNewAdmission, setShowNewAdmission] = useState(false);
   const [activeTab, setActiveTab] = useState('pending');
 
@@ -45,7 +45,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
   // Create a mock user object with the necessary properties for the existing logic
   const mockUser: User = {
     id: user.id,
-    name: user.email || 'Unknown User',
+    name: user?.user_metadata?.full_name || user.email || 'Unknown User',
     role: getUserRole(),
     title: getUserTitle(),
     department: 'surgical',
@@ -79,123 +79,134 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
   const confirmedAdmissions = getFilteredAdmissions('confirmed');
 
   const canCreateAdmission = ['doctor', 'clinic_director', 'department_director', 'hospital_director'].includes(mockUser.role);
-  const showConfirmedTab = mockUser.role === 'receptionist';
+  const showConfirmedTab = ['doctor', 'clinic_director', 'department_director', 'hospital_director', 'receptionist'].includes(mockUser.role);
+  
+  // For receptionists, only show confirmed admissions in confirmed tab
+  const getReceptionistAdmissions = (status: string) => {
+    if (mockUser.role === 'receptionist' && status === 'confirmed') {
+      return admissions.filter(admission => admission.status === 'confirmed');
+    }
+    return mockUser.role === 'receptionist' ? [] : getFilteredAdmissions(status);
+  };
+
+  const displayPendingAdmissions = mockUser.role === 'receptionist' ? [] : pendingAdmissions;
+  const displayApprovedAdmissions = mockUser.role === 'receptionist' ? [] : approvedAdmissions;
+  const displayRejectedAdmissions = mockUser.role === 'receptionist' ? [] : rejectedAdmissions;
+  const displayConfirmedAdmissions = mockUser.role === 'receptionist' ? getReceptionistAdmissions('confirmed') : confirmedAdmissions;
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                Σύστημα Εισαγωγών Νοσοκομείου
-              </h1>
-              <p className="text-gray-600">{mockUser.name} - {mockUser.title}</p>
-            </div>
-            <div className="flex items-center space-x-4">
-              {canCreateAdmission && (
-                <Button onClick={() => setShowNewAdmission(true)} className="flex items-center space-x-2">
-                  <Plus className="h-4 w-4" />
-                  <span>Νέα Εισαγωγή</span>
-                </Button>
-              )}
-              <Button variant="outline" onClick={() => window.location.reload()}>
-                <RefreshCw className="h-4 w-4" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">
+            Σύστημα Εισαγωγών Νοσοκομείου
+          </h1>
+          <div className="flex items-center space-x-4">
+            {canCreateAdmission && (
+              <Button onClick={() => setShowNewAdmission(true)} className="flex items-center space-x-2">
+                <Plus className="h-4 w-4" />
+                <span>Νέα Εισαγωγή</span>
               </Button>
-              <Button variant="outline" onClick={signOut}>
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </div>
+            )}
+            <Button variant="outline" onClick={() => window.location.reload()}>
+              <RefreshCw className="h-4 w-4" />
+            </Button>
           </div>
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="pending" className="flex items-center space-x-2">
-              <span>Εκκρεμείς</span>
-              <Badge variant="secondary">{pendingAdmissions.length}</Badge>
-            </TabsTrigger>
-            <TabsTrigger value="approved" className="flex items-center space-x-2">
-              <span>Εγκεκριμένες</span>
-              <Badge variant="secondary">{approvedAdmissions.length}</Badge>
-            </TabsTrigger>
-            <TabsTrigger value="rejected" className="flex items-center space-x-2">
-              <span>Απορριφθείσες</span>
-              <Badge variant="secondary">{rejectedAdmissions.length}</Badge>
-            </TabsTrigger>
+            {mockUser.role !== 'receptionist' && (
+              <>
+                <TabsTrigger value="pending" className="flex items-center space-x-2">
+                  <span>Εκκρεμείς</span>
+                  <Badge variant="secondary">{displayPendingAdmissions.length}</Badge>
+                </TabsTrigger>
+                <TabsTrigger value="approved" className="flex items-center space-x-2">
+                  <span>Εγκεκριμένες</span>
+                  <Badge variant="secondary">{displayApprovedAdmissions.length}</Badge>
+                </TabsTrigger>
+                <TabsTrigger value="rejected" className="flex items-center space-x-2">
+                  <span>Απορριφθείσες</span>
+                  <Badge variant="secondary">{displayRejectedAdmissions.length}</Badge>
+                </TabsTrigger>
+              </>
+            )}
             {showConfirmedTab && (
               <TabsTrigger value="confirmed" className="flex items-center space-x-2">
                 <span>Επιβεβαιωμένες</span>
-                <Badge variant="secondary">{confirmedAdmissions.length}</Badge>
+                <Badge variant="secondary">{displayConfirmedAdmissions.length}</Badge>
               </TabsTrigger>
             )}
           </TabsList>
 
           <div className="mt-6">
-            <TabsContent value="pending" className="space-y-4">
-              {pendingAdmissions.length === 0 ? (
-                <Card>
-                  <CardContent className="flex items-center justify-center py-8">
-                    <p className="text-gray-500">Δεν υπάρχουν εκκρεμείς εισαγωγές</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid gap-4">
-                  {pendingAdmissions.map(admission => (
-                    <AdmissionCard 
-                      key={admission.id} 
-                      admission={admission} 
-                      currentUser={mockUser}
-                      onUpdate={onUpdateAdmission}
-                    />
-                  ))}
-                </div>
-              )}
-            </TabsContent>
+            {mockUser.role !== 'receptionist' && (
+              <>
+                <TabsContent value="pending" className="space-y-4">
+                  {displayPendingAdmissions.length === 0 ? (
+                    <Card>
+                      <CardContent className="flex items-center justify-center py-8">
+                        <p className="text-gray-500">Δεν υπάρχουν εκκρεμείς εισαγωγές</p>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <div className="grid gap-4">
+                      {displayPendingAdmissions.map(admission => (
+                        <AdmissionCard 
+                          key={admission.id} 
+                          admission={admission} 
+                          currentUser={mockUser}
+                          onUpdate={onUpdateAdmission}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
 
-            <TabsContent value="approved" className="space-y-4">
-              {approvedAdmissions.length === 0 ? (
-                <Card>
-                  <CardContent className="flex items-center justify-center py-8">
-                    <p className="text-gray-500">Δεν υπάρχουν εγκεκριμένες εισαγωγές</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid gap-4">
-                  {approvedAdmissions.map(admission => (
-                    <AdmissionCard 
-                      key={admission.id} 
-                      admission={admission} 
-                      currentUser={mockUser}
-                      onUpdate={onUpdateAdmission}
-                    />
-                  ))}
-                </div>
-              )}
-            </TabsContent>
+                <TabsContent value="approved" className="space-y-4">
+                  {displayApprovedAdmissions.length === 0 ? (
+                    <Card>
+                      <CardContent className="flex items-center justify-center py-8">
+                        <p className="text-gray-500">Δεν υπάρχουν εγκεκριμένες εισαγωγές</p>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <div className="grid gap-4">
+                      {displayApprovedAdmissions.map(admission => (
+                        <AdmissionCard 
+                          key={admission.id} 
+                          admission={admission} 
+                          currentUser={mockUser}
+                          onUpdate={onUpdateAdmission}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
 
-            <TabsContent value="rejected" className="space-y-4">
-              {rejectedAdmissions.length === 0 ? (
-                <Card>
-                  <CardContent className="flex items-center justify-center py-8">
-                    <p className="text-gray-500">Δεν υπάρχουν απορριφθείσες εισαγωγές</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid gap-4">
-                  {rejectedAdmissions.map(admission => (
-                    <AdmissionCard 
-                      key={admission.id} 
-                      admission={admission} 
-                      currentUser={mockUser}
-                      onUpdate={onUpdateAdmission}
-                    />
-                  ))}
-                </div>
-              )}
-            </TabsContent>
+                <TabsContent value="rejected" className="space-y-4">
+                  {displayRejectedAdmissions.length === 0 ? (
+                    <Card>
+                      <CardContent className="flex items-center justify-center py-8">
+                        <p className="text-gray-500">Δεν υπάρχουν απορριφθείσες εισαγωγές</p>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <div className="grid gap-4">
+                      {displayRejectedAdmissions.map(admission => (
+                        <AdmissionCard 
+                          key={admission.id} 
+                          admission={admission} 
+                          currentUser={mockUser}
+                          onUpdate={onUpdateAdmission}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </TabsContent>
+              </>
+            )}
 
             {showConfirmedTab && (
               <TabsContent value="confirmed" className="space-y-4">
@@ -212,7 +223,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
                     </Button>
                   </div>
                 </div>
-                {confirmedAdmissions.length === 0 ? (
+                {displayConfirmedAdmissions.length === 0 ? (
                   <Card>
                     <CardContent className="flex items-center justify-center py-8">
                       <p className="text-gray-500">Δεν υπάρχουν επιβεβαιωμένες εισαγωγές</p>
@@ -220,13 +231,13 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
                   </Card>
                 ) : (
                   <div className="grid gap-4">
-                    {confirmedAdmissions.map(admission => (
+                    {displayConfirmedAdmissions.map(admission => (
                       <AdmissionCard 
                         key={admission.id} 
                         admission={admission} 
                         currentUser={mockUser}
                         onUpdate={onUpdateAdmission}
-                        readonly
+                        readonly={mockUser.role === 'receptionist'}
                       />
                     ))}
                   </div>

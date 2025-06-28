@@ -17,6 +17,11 @@ export function Header() {
     return 'Χρήστης';
   };
 
+  // Get full name from user metadata or default to email
+  const getDisplayName = () => {
+    return user?.user_metadata?.full_name || user?.email || 'Χρήστης';
+  };
+
   return (
     <header className="bg-white shadow-sm border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -36,7 +41,7 @@ export function Header() {
               <div className="flex items-center space-x-2 text-sm text-gray-700">
                 <User className="h-4 w-4" />
                 <div className="text-right">
-                  <p className="font-medium">{user.email}</p>
+                  <p className="font-medium">{getDisplayName()}</p>
                   {userRoles.length > 0 && (
                     <p className="text-xs text-gray-500">
                       {getRoleDisplayName(userRoles)}
