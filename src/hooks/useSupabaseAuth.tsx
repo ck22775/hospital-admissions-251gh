@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (profileError) {
         console.error('Error fetching profile:', profileError);
-        setProfileStatus('pending_approval'); // Default status instead of error
+        setProfileStatus('pending_approval');
         return { account_status: 'pending_approval' };
       }
 
@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { account_status: status };
     } catch (error) {
       console.error('Error fetching user profile:', error);
-      setProfileStatus('pending_approval'); // Default status
+      setProfileStatus('pending_approval');
       return { account_status: 'pending_approval' };
     }
   };
@@ -71,76 +71,72 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const handleUserSession = async (session: Session | null) => {
-    console.log('Handling user session:', session?.user?.email);
-    
-    try {
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      if (session?.user) {
-        // Fetch profile first
-        const profile = await fetchUserProfile(session.user.id);
-        
-        // Only fetch roles if account is approved
-        if (profile?.account_status === 'approved') {
-          await fetchUserRoles(session.user.id);
-        } else {
-          setUserRoles([]);
-        }
-      } else {
-        setUserRoles([]);
-        setProfileStatus(null);
-      }
-    } catch (error) {
-      console.error('Error in handleUserSession:', error);
-      setProfileStatus('pending_approval');
-      setUserRoles([]);
-    } finally {
-      // ALWAYS clear loading, no matter what happens
-      console.log('Setting loading to false');
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
     let mounted = true;
 
-    const initializeAuth = async () => {
+    const initAuth = async () => {
       try {
-        // Set up auth state listener first
+        console.log('Initializing auth...');
+        
+        // Get current session first
+        const { data: { session: currentSession }, error } = await supabase.auth.getSession();
+        
+        if (error) {
+          console.error('Error getting session:', error);
+        }
+
+        if (mounted) {
+          console.log('Current session:', currentSession?.user?.email || 'none');
+          setSession(currentSession);
+          setUser(currentSession?.user ?? null);
+
+          if (currentSession?.user) {
+            const profile = await fetchUserProfile(currentSession.user.id);
+            if (profile?.account_status === 'approved') {
+              await fetchUserRoles(currentSession.user.id);
+            }
+          }
+        }
+
+        // Set up listener for future auth changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
           async (event, session) => {
-            console.log('Auth state changed:', event, session?.user?.email);
-            if (mounted) {
-              await handleUserSession(session);
+            console.log('Auth state changed:', event, session?.user?.email || 'none');
+            
+            if (!mounted) return;
+
+            setSession(session);
+            setUser(session?.user ?? null);
+
+            if (session?.user) {
+              const profile = await fetchUserProfile(session.user.id);
+              if (profile?.account_status === 'approved') {
+                await fetchUserRoles(session.user.id);
+              } else {
+                setUserRoles([]);
+              }
+            } else {
+              setUserRoles([]);
+              setProfileStatus(null);
             }
           }
         );
 
-        // Check for existing session
-        const { data: { session }, error } = await supabase.auth.getSession();
-        if (error) {
-          console.error('Error getting initial session:', error);
-        } else {
-          console.log('Initial session check:', session?.user?.email);
-          await handleUserSession(session);
-        }
-
         return () => {
-          mounted = false;
           subscription.unsubscribe();
         };
       } catch (error) {
-        console.error('Error initializing auth:', error);
+        console.error('Error in auth initialization:', error);
+      } finally {
         if (mounted) {
+          console.log('Auth initialization complete, setting loading to false');
           setLoading(false);
         }
       }
     };
 
-    const cleanup = initializeAuth();
-    
+    const cleanup = initAuth();
+
     return () => {
       mounted = false;
       cleanup.then(cleanupFn => cleanupFn?.());
