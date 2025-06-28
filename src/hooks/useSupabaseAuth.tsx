@@ -72,48 +72,85 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const handleUserSession = async (session: Session | null) => {
+    console.log('Handling user session:', session?.user?.email);
     setSession(session);
     setUser(session?.user ?? null);
     
     if (session?.user) {
-      // First fetch profile to check account status
-      const profile = await fetchUserProfile(session.user.id);
-      
-      // Only fetch roles if account is approved
-      if (profile?.account_status === 'approved') {
-        await fetchUserRoles(session.user.id);
-      } else {
-        // Clear roles if account is not approved
+      try {
+        // First fetch profile to check account status
+        const profile = await fetchUserProfile(session.user.id);
+        
+        // Only fetch roles if account is approved
+        if (profile?.account_status === 'approved') {
+          await fetchUserRoles(session.user.id);
+        } else {
+          // Clear roles if account is not approved
+          setUserRoles([]);
+        }
+      } catch (error) {
+        console.error('Error in handleUserSession:', error);
+        setProfileStatus('error');
         setUserRoles([]);
+      } finally {
+        // Always set loading to false after processing
+        setLoading(false);
       }
     } else {
       setUserRoles([]);
       setProfileStatus(null);
+      setLoading(false);
     }
-    
-    setLoading(false);
   };
 
   useEffect(() => {
+    let mounted = true;
+
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         console.log('Auth state changed:', event, session?.user?.email);
-        await handleUserSession(session);
+        if (mounted) {
+          await handleUserSession(session);
+        }
       }
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      console.log('Initial session check:', session?.user?.email);
-      await handleUserSession(session);
-    });
+    const initializeAuth = async () => {
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error) {
+          console.error('Error getting initial session:', error);
+          if (mounted) {
+            setLoading(false);
+          }
+          return;
+        }
+        
+        console.log('Initial session check:', session?.user?.email);
+        if (mounted) {
+          await handleUserSession(session);
+        }
+      } catch (error) {
+        console.error('Error initializing auth:', error);
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
 
-    return () => subscription.unsubscribe();
+    initializeAuth();
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signOut = async () => {
     try {
+      setLoading(true);
       await supabase.auth.signOut();
       setUser(null);
       setSession(null);
@@ -121,6 +158,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfileStatus(null);
     } catch (error) {
       console.error('Error signing out:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
