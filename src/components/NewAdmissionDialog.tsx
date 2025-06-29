@@ -63,12 +63,16 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
 
   const fetchDiagnoses = async () => {
     try {
+      // Fetch ALL diagnoses without any limit
       const { data, error } = await supabase
         .from('diagnosis')
         .select('*')
         .order('diagnosis_name');
       
       if (error) throw error;
+      
+      console.log('Fetched diagnoses count:', data?.length || 0);
+      
       // Convert id from number to string to match interface
       const formattedData = (data || []).map(item => ({
         ...item,
@@ -262,7 +266,8 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
                   <CommandList>
                     <CommandEmpty>Δεν βρέθηκε διάγνωση.</CommandEmpty>
                     <CommandGroup>
-                      {filteredDiagnoses.slice(0, 50).map((diagnosis) => (
+                      {/* Show more results when searching, limit to 100 for performance */}
+                      {filteredDiagnoses.slice(0, searchTerm ? 100 : 50).map((diagnosis) => (
                         <CommandItem
                           key={diagnosis.id}
                           value={diagnosis.id}
