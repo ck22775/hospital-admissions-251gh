@@ -72,7 +72,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
       status: patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' ? 'pending' : 'approved',
       surgery: false,
       workflow: [initialWorkflowStep]
-    } as const;
+    };
 
     onSubmit(admission);
     onClose();
