@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -63,7 +62,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
 
   const fetchDiagnoses = async () => {
     try {
-      // Fetch ALL diagnoses without any limit
+      console.log('Fetching diagnoses...');
       const { data, error } = await supabase
         .from('diagnosis')
         .select('*')
@@ -72,13 +71,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
       if (error) throw error;
       
       console.log('Fetched diagnoses count:', data?.length || 0);
-      
-      // Convert id from number to string to match interface
-      const formattedData = (data || []).map(item => ({
-        ...item,
-        id: item.id.toString()
-      }));
-      setDiagnoses(formattedData);
+      setDiagnoses(data || []);
     } catch (error) {
       console.error('Error fetching diagnoses:', error);
     }
@@ -251,7 +244,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
                   className="w-full justify-between"
                 >
                   {formData.diagnosis
-                    ? diagnoses.find(d => d.id === formData.diagnosis)?.diagnosis_name
+                    ? diagnoses.find(d => d.id.toString() === formData.diagnosis)?.diagnosis_name
                     : "Αναζήτηση διάγνωσης..."}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
@@ -266,13 +259,12 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
                   <CommandList>
                     <CommandEmpty>Δεν βρέθηκε διάγνωση.</CommandEmpty>
                     <CommandGroup>
-                      {/* Show more results when searching, limit to 100 for performance */}
                       {filteredDiagnoses.slice(0, searchTerm ? 100 : 50).map((diagnosis) => (
                         <CommandItem
                           key={diagnosis.id}
-                          value={diagnosis.id}
+                          value={diagnosis.id.toString()}
                           onSelect={() => {
-                            setFormData({ ...formData, diagnosis: diagnosis.id });
+                            setFormData({ ...formData, diagnosis: diagnosis.id.toString() });
                             setOpenDiagnosisCombobox(false);
                             setSearchTerm('');
                           }}
@@ -280,7 +272,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
                           <Check
                             className={cn(
                               "mr-2 h-4 w-4",
-                              formData.diagnosis === diagnosis.id ? "opacity-100" : "opacity-0"
+                              formData.diagnosis === diagnosis.id.toString() ? "opacity-100" : "opacity-0"
                             )}
                           />
                           <div>
