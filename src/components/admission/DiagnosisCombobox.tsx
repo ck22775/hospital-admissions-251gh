@@ -16,6 +16,14 @@ interface DiagnosisComboboxProps {
 
 export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisComboboxProps) {
   const [open, setOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Filter diagnoses based on search term
+  const filteredDiagnoses = diagnoses.filter(diagnosis =>
+    diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const selectedDiagnosis = diagnoses.find(d => d.id.toString() === value);
 
   return (
     <div>
@@ -28,27 +36,32 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
             aria-expanded={open}
             className="w-full justify-between"
           >
-            {value
-              ? diagnoses.find(d => d.id.toString() === value)?.diagnosis_name
+            {selectedDiagnosis
+              ? selectedDiagnosis.diagnosis_name
               : "Αναζήτηση διάγνωσης..."}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0 max-h-[300px]">
-          <Command>
+        <PopoverContent className="w-full p-0" style={{ width: 'var(--radix-popover-trigger-width)' }}>
+          <Command shouldFilter={false}>
             <CommandInput
               placeholder="Αναζήτηση διάγνωσης..."
+              value={searchTerm}
+              onValueChange={setSearchTerm}
             />
-            <CommandList className="max-h-[250px] overflow-y-auto">
-              <CommandEmpty>Δεν βρέθηκε διάγνωση.</CommandEmpty>
+            <CommandList className="max-h-[300px] overflow-y-auto">
+              <CommandEmpty>
+                {searchTerm ? 'Δεν βρέθηκε διάγνωση με αυτόν τον όρο.' : 'Δεν υπάρχουν διαγνώσεις.'}
+              </CommandEmpty>
               <CommandGroup>
-                {diagnoses.map((diagnosis) => (
+                {filteredDiagnoses.map((diagnosis) => (
                   <CommandItem
                     key={diagnosis.id}
-                    value={diagnosis.diagnosis_name}
+                    value={diagnosis.id.toString()}
                     onSelect={() => {
                       onChange(diagnosis.id.toString());
                       setOpen(false);
+                      setSearchTerm('');
                     }}
                   >
                     <Check
@@ -57,8 +70,8 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
                         value === diagnosis.id.toString() ? "opacity-100" : "opacity-0"
                       )}
                     />
-                    <div>
-                      <div className="font-medium">{diagnosis.diagnosis_name}</div>
+                    <div className="flex-1">
+                      <div className="font-medium text-sm">{diagnosis.diagnosis_name}</div>
                     </div>
                   </CommandItem>
                 ))}

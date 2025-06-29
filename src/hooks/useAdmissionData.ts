@@ -6,39 +6,44 @@ import { Diagnosis, HospitalClinic } from '@/types/admission';
 export function useAdmissionData(open: boolean) {
   const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
   const [clinics, setClinics] = useState<HospitalClinic[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (open) {
-      fetchDiagnoses();
-      fetchClinics();
+    if (open && diagnoses.length === 0 && clinics.length === 0) {
+      fetchData();
     }
   }, [open]);
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      await Promise.all([fetchDiagnoses(), fetchClinics()]);
+    } catch (error) {
+      console.error('Error fetching admission data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchDiagnoses = async () => {
     try {
       console.log('Fetching all diagnoses...');
       
-      // First, get the total count
-      const { count, error: countError } = await supabase
-        .from('diagnosis')
-        .select('*', { count: 'exact', head: true });
-      
-      if (countError) throw countError;
-      console.log('Total diagnoses count:', count);
-      
-      // Fetch all diagnoses without any limit
       const { data, error } = await supabase
         .from('diagnosis')
         .select('*')
         .order('diagnosis_name');
       
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching diagnoses:', error);
+        throw error;
+      }
       
       console.log('Successfully fetched diagnoses count:', data?.length || 0);
-      console.log('Sample diagnoses:', data?.slice(0, 5));
       setDiagnoses(data || []);
     } catch (error) {
       console.error('Error fetching diagnoses:', error);
+      setDiagnoses([]);
     }
   };
 
@@ -50,13 +55,18 @@ export function useAdmissionData(open: boolean) {
         .select('*')
         .order('name');
       
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching clinics:', error);
+        throw error;
+      }
+      
       console.log('Successfully fetched clinics count:', data?.length || 0);
       setClinics(data || []);
     } catch (error) {
       console.error('Error fetching clinics:', error);
+      setClinics([]);
     }
   };
 
-  return { diagnoses, clinics };
+  return { diagnoses, clinics, loading };
 }

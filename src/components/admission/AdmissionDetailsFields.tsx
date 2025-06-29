@@ -28,11 +28,14 @@ export function AdmissionDetailsFields({ formData, clinics, onChange }: Admissio
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label>Κλινική *</Label>
-          <Select onValueChange={(value) => onChange('clinic', value)}>
+          <Select 
+            value={formData.clinic} 
+            onValueChange={(value) => onChange('clinic', value)}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Επιλέξτε κλινική" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="max-h-[200px] overflow-y-auto">
               {clinics.map(clinic => (
                 <SelectItem key={clinic.id} value={clinic.id}>
                   {clinic.name}
