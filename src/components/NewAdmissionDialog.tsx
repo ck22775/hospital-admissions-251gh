@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Patient, WorkflowStep } from '@/types/hospital';
+import { Patient, WorkflowStep, Admission } from '@/types/hospital';
 import { useAdmissionData } from '@/hooks/useAdmissionData';
 import { DiagnosisCombobox } from '@/components/admission/DiagnosisCombobox';
 import { PatientInfoFields } from '@/components/admission/PatientInfoFields';
@@ -69,7 +69,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
       departmentDirectorId: '',
       admissionDate: formData.admissionDate,
       reason: selectedDiagnosis ? selectedDiagnosis.diagnosis_name : '',
-      status: patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' ? 'pending' : 'approved',
+      status: (patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' ? 'pending' : 'approved') as Admission['status'],
       surgery: false,
       workflow: [initialWorkflowStep]
     };
