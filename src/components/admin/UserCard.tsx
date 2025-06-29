@@ -24,9 +24,10 @@ interface UserCardProps {
   onApproveUser: (userId: string, role: UserRole) => Promise<void>;
   onRejectUser: (userId: string) => Promise<void>;
   onToggleActive: (userId: string, isActive: boolean) => Promise<void>;
+  onEditUser: (profile: Profile) => void;
 }
 
-export function UserCard({ profile, onApproveUser, onRejectUser, onToggleActive }: UserCardProps) {
+export function UserCard({ profile, onApproveUser, onRejectUser, onToggleActive, onEditUser }: UserCardProps) {
   const getRoleLabel = (role: UserRole) => {
     const roleObj = USER_ROLES.find(r => r.value === role);
     return roleObj?.label || role;
@@ -70,6 +71,16 @@ export function UserCard({ profile, onApproveUser, onRejectUser, onToggleActive 
           <Label htmlFor={`active-${profile.id}`}>
             {profile.is_active ? 'Ενεργός' : 'Ανενεργός'}
           </Label>
+        </div>
+
+        <div className="flex space-x-2">
+          <Button
+            onClick={() => onEditUser(profile)}
+            variant="outline"
+            className="flex-1"
+          >
+            Επεξεργασία
+          </Button>
         </div>
 
         {profile.account_status === 'pending_approval' && (

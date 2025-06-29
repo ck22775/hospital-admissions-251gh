@@ -69,7 +69,12 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
         .order('diagnosis_name');
       
       if (error) throw error;
-      setDiagnoses(data || []);
+      // Convert id from number to string to match interface
+      const formattedData = (data || []).map(item => ({
+        ...item,
+        id: item.id.toString()
+      }));
+      setDiagnoses(formattedData);
     } catch (error) {
       console.error('Error fetching diagnoses:', error);
     }
