@@ -22,7 +22,7 @@ interface NewAdmissionDialogProps {
 }
 
 interface Diagnosis {
-  id: string;
+  id: number; // Changed from string to number to match database
   diagnosis_name: string;
 }
 
@@ -118,7 +118,7 @@ export function NewAdmissionDialog({ open, onClose, onSubmit, currentUser }: New
       timestamp: new Date()
     };
 
-    const selectedDiagnosis = diagnoses.find(d => d.id === formData.diagnosis);
+    const selectedDiagnosis = diagnoses.find(d => d.id.toString() === formData.diagnosis);
     const selectedClinic = clinics.find(c => c.id === formData.clinic);
 
     const admission: Omit<Admission, 'id' | 'createdAt' | 'updatedAt'> = {
