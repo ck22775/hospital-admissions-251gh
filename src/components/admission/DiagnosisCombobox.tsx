@@ -16,11 +16,6 @@ interface DiagnosisComboboxProps {
 
 export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisComboboxProps) {
   const [open, setOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const filteredDiagnoses = diagnoses.filter(diagnosis =>
-    diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   return (
     <div>
@@ -39,24 +34,21 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0">
+        <PopoverContent className="w-full p-0 max-h-[300px]">
           <Command>
             <CommandInput
               placeholder="Αναζήτηση διάγνωσης..."
-              value={searchTerm}
-              onValueChange={setSearchTerm}
             />
-            <CommandList>
+            <CommandList className="max-h-[250px] overflow-y-auto">
               <CommandEmpty>Δεν βρέθηκε διάγνωση.</CommandEmpty>
               <CommandGroup>
-                {filteredDiagnoses.slice(0, searchTerm ? 100 : 50).map((diagnosis) => (
+                {diagnoses.map((diagnosis) => (
                   <CommandItem
                     key={diagnosis.id}
-                    value={diagnosis.id.toString()}
+                    value={diagnosis.diagnosis_name}
                     onSelect={() => {
                       onChange(diagnosis.id.toString());
                       setOpen(false);
-                      setSearchTerm('');
                     }}
                   >
                     <Check
