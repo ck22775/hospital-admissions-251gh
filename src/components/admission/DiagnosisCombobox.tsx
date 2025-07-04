@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -18,10 +18,13 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Filter diagnoses based on search term
-  const filteredDiagnoses = diagnoses.filter(diagnosis =>
-    diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Memoized filter for better performance
+  const filteredDiagnoses = useMemo(() => {
+    if (!searchTerm.trim()) return diagnoses.slice(0, 50); // Show first 50 when no search
+    return diagnoses.filter(diagnosis =>
+      diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [diagnoses, searchTerm]);
 
   const selectedDiagnosis = diagnoses.find(d => d.id.toString() === value);
 

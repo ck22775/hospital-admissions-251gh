@@ -26,7 +26,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
 
   const canApprove = () => {
     if (admission.patient.type !== 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)') {
-      return currentUser.role === 'doctor' && currentUser.id === admission.doctorId && admission.status === 'pending';
+      return false; // Auto-approved, no manual approval needed
     }
     
     // For non-beneficiary patients, check workflow

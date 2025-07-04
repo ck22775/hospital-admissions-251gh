@@ -54,10 +54,10 @@ export function PatientInfoFields({ formData, onChange }: PatientInfoFieldsProps
         </div>
         
         <div>
-          <Label>Τύπος Ασθενούς *</Label>
+          <Label>Ιδιότητα Ασθενούς *</Label>
           <Select onValueChange={(value) => onChange('patientType', value as Patient['type'])}>
             <SelectTrigger>
-              <SelectValue placeholder="Επιλέξτε τύπο ασθενούς" />
+              <SelectValue placeholder="Επιλέξτε ιδιότητα ασθενούς" />
             </SelectTrigger>
             <SelectContent>
               {patientTypes.map(type => (

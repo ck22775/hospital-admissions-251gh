@@ -15,56 +15,9 @@ function AppContent() {
 
   console.log('AppContent render:', { user: user?.email, userRoles, loading, profileStatus });
 
-  // Mock data for demonstration
+  // Initialize with empty admissions array
   useEffect(() => {
-    const mockAdmissions: Admission[] = [
-      {
-        id: '1',
-        patientId: '1',
-        patient: {
-          id: '1',
-          name: 'Μαρία Παπαδοπούλου',
-          type: 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)',
-          phone: '6912345678',
-          amka: '12345678901'
-        },
-        doctorId: '4',
-        doctor: {
-          id: '4',
-          name: 'Ελένη Δημητρίου',
-          role: 'doctor',
-          department: 'surgical',
-          clinic: 'axeir',
-          title: 'Ιατρός Α Χειρουργικής'
-        },
-        clinicDirectorId: '3',
-        departmentDirectorId: '2',
-        admissionDate: new Date('2024-06-25'),
-        reason: 'Χολολιθίαση - Χρειάζεται χειρουργική αφαίρεση χολής',
-        status: 'pending',
-        surgery: false,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        workflow: [
-          {
-            id: '1',
-            userId: '4',
-            user: {
-              id: '4',
-              name: 'Ελένη Δημητρίου',
-              role: 'doctor',
-              department: 'surgical',
-              clinic: 'axeir',
-              title: 'Ιατρός Α Χειρουργικής'
-            },
-            action: 'created',
-            timestamp: new Date('2024-06-24T10:00:00')
-          }
-        ]
-      }
-    ];
-    
-    setAdmissions(mockAdmissions);
+    setAdmissions([]);
   }, []);
 
   const handleNewAdmission = (newAdmission: Omit<Admission, 'id' | 'createdAt' | 'updatedAt'>) => {
