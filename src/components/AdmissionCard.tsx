@@ -25,11 +25,12 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   const [showWorkflow, setShowWorkflow] = useState(false);
 
   const canApprove = () => {
+    // For regular patients (non-beneficiary), they are auto-approved, so no manual approval needed
     if (admission.patient.type !== 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)') {
-      return false; // Auto-approved, no manual approval needed
+      return false;
     }
     
-    // For non-beneficiary patients, check workflow
+    // For non-beneficiary patients, check workflow chain
     const lastStep = admission.workflow[admission.workflow.length - 1];
     
     if (currentUser.role === 'clinic_director' && 
@@ -59,6 +60,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   };
 
   const canConfirm = () => {
+    // Only the original creator can confirm when status is approved
     return currentUser.id === admission.doctorId && admission.status === 'approved';
   };
 

@@ -19,7 +19,6 @@ interface DashboardProps {
 export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: DashboardProps) {
   const { user, userRoles } = useSupabaseAuth();
   const [showNewAdmission, setShowNewAdmission] = useState(false);
-  const [activeTab, setActiveTab] = useState('pending');
 
   if (!user) return null;
 
@@ -32,6 +31,14 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
     if (userRoles.includes('receptionist')) return 'receptionist';
     return 'doctor'; // default fallback
   };
+  
+  // Set default tab based on user role  
+  const getDefaultTab = () => {
+    const role = getUserRole();
+    return role === 'receptionist' ? 'confirmed' : 'pending';
+  };
+  
+  const [activeTab, setActiveTab] = useState(getDefaultTab());
 
   const getUserTitle = (): string => {
     if (userRoles.includes('admin')) return 'Administrator';
@@ -55,9 +62,11 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
   // Filter admissions based on user role and hierarchy
   const getFilteredAdmissions = (status: string) => {
     let filtered = admissions.filter(admission => admission.status === status);
+    console.log(`Filtering ${status} admissions:`, filtered.length, 'total admissions:', admissions.length); // Debug
     
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.doctorId === currentUser.id);
+      console.log(`Doctor ${currentUser.id} sees ${filtered.length} ${status} admissions`); // Debug
     } else if (currentUser.role === 'clinic_director') {
       // Show admissions from doctors in their clinic
       filtered = filtered.filter(admission => 
