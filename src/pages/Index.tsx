@@ -15,56 +15,10 @@ function AppContent() {
 
   console.log('AppContent render:', { user: user?.email, userRoles, loading, profileStatus });
 
-  // Initialize with a test admission to verify workflow
+  // Initialize with empty admissions array
   useEffect(() => {
-    if (user) {
-      const testAdmission: Admission = {
-        id: 'test-1',
-        patientId: 'p1',
-        patient: {
-          id: 'p1',
-          name: 'Τεστ Ασθενής',
-          type: 'Εν Ενεργεία Στρατιωτικό προσωπικό',
-          phone: '6912345678',
-          amka: '12345678901'
-        },
-        doctorId: user.id,
-        doctor: {
-          id: user.id,
-          name: user?.user_metadata?.full_name || user.email || 'Test Doctor',
-          role: 'doctor',
-          title: 'Ιατρός',
-          department: 'surgical',
-          clinic: 'axeir'
-        },
-        clinicDirectorId: '',
-        departmentDirectorId: '',
-        admissionDate: new Date(),
-        reason: 'Τεστ διάγνωση',
-        status: 'approved', // Regular patient -> auto-approved, needs confirmation
-        surgery: false,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        workflow: [
-          {
-            id: 'w1',
-            userId: user.id,
-            user: {
-              id: user.id,
-              name: user?.user_metadata?.full_name || user.email || 'Test Doctor',
-              role: 'doctor',
-              title: 'Ιατρός',
-              department: 'surgical',
-              clinic: 'axeir'
-            },
-            action: 'created',
-            timestamp: new Date()
-          }
-        ]
-      };
-      setAdmissions([testAdmission]);
-    }
-  }, [user]);
+    setAdmissions([]);
+  }, []);
 
   const handleNewAdmission = (newAdmission: Omit<Admission, 'id' | 'createdAt' | 'updatedAt'>) => {
     const admission: Admission = {
@@ -75,7 +29,6 @@ function AppContent() {
     };
     
     setAdmissions(prev => [...prev, admission]);
-    console.log('New admission created:', admission); // Debug log
     toast({
       title: "Επιτυχής Δημιουργία",
       description: "Η εισαγωγή δημιουργήθηκε επιτυχώς"

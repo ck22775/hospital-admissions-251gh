@@ -26,8 +26,8 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
   const getUserRole = (): User['role'] => {
     if (userRoles.includes('admin')) return 'admin';
     if (userRoles.includes('hospital_director')) return 'hospital_director';
-    if (userRoles.includes('department_director')) return 'department_director';
-    if (userRoles.includes('clinic_director')) return 'clinic_director';
+    if (userRoles.some(role => role.includes('department_director'))) return 'department_director';
+    if (userRoles.some(role => role.includes('clinic_director'))) return 'clinic_director';
     if (userRoles.includes('receptionist')) return 'receptionist';
     return 'doctor'; // default fallback
   };
@@ -43,8 +43,8 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
   const getUserTitle = (): string => {
     if (userRoles.includes('admin')) return 'Administrator';
     if (userRoles.includes('hospital_director')) return 'Διοικητής Νοσοκομείου';
-    if (userRoles.includes('department_director')) return 'Διευθυντής Τμήματος';
-    if (userRoles.includes('clinic_director')) return 'Διευθυντής Κλινικής';
+    if (userRoles.some(role => role.includes('department_director'))) return 'Διευθυντής Τμήματος';
+    if (userRoles.some(role => role.includes('clinic_director'))) return 'Διευθυντής Κλινικής';
     if (userRoles.includes('receptionist')) return 'Υπεύθυνος Εισαγωγών';
     return 'Ιατρός'; // default fallback
   };
@@ -62,11 +62,9 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
   // Filter admissions based on user role and hierarchy
   const getFilteredAdmissions = (status: string) => {
     let filtered = admissions.filter(admission => admission.status === status);
-    console.log(`Filtering ${status} admissions:`, filtered.length, 'total admissions:', admissions.length); // Debug
     
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.doctorId === currentUser.id);
-      console.log(`Doctor ${currentUser.id} sees ${filtered.length} ${status} admissions`); // Debug
     } else if (currentUser.role === 'clinic_director') {
       // Show admissions from doctors in their clinic
       filtered = filtered.filter(admission => 
@@ -121,7 +119,7 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className={`grid w-full ${currentUser.role === 'receptionist' ? 'grid-cols-1' : 'grid-cols-4'}`}>
             {currentUser.role !== 'receptionist' && (
               <>
                 <TabsTrigger value="pending" className="flex items-center space-x-2">

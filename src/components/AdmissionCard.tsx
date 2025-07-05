@@ -33,20 +33,24 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
     // For non-beneficiary patients, check workflow chain
     const lastStep = admission.workflow[admission.workflow.length - 1];
     
+    // Clinic director can approve if last action was 'created' by doctor
     if (currentUser.role === 'clinic_director' && 
-        currentUser.clinic === admission.doctor.clinic && 
+        admission.status === 'pending' &&
         lastStep?.action === 'created') {
       return true;
     }
     
+    // Department director can approve if last action was 'approved' by clinic director
     if (currentUser.role === 'department_director' && 
-        currentUser.department === admission.doctor.department && 
+        admission.status === 'pending' &&
         lastStep?.action === 'approved' && 
         lastStep?.user.role === 'clinic_director') {
       return true;
     }
     
+    // Hospital director can approve if last action was 'approved' by department director
     if (currentUser.role === 'hospital_director' && 
+        admission.status === 'pending' &&
         lastStep?.action === 'approved' && 
         lastStep?.user.role === 'department_director') {
       return true;
@@ -76,13 +80,13 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
 
     let newStatus = admission.status;
     
-    if (admission.patient.type !== 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)') {
+    // For non-beneficiary patients, final approval by hospital director moves to 'approved' status
+    if (admission.patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' && 
+        currentUser.role === 'hospital_director') {
       newStatus = 'approved';
     } else {
-      // Check if this is the final approval (hospital director)
-      if (currentUser.role === 'hospital_director') {
-        newStatus = 'approved';
-      }
+      // For all other approvals in the chain, keep status as 'pending'
+      newStatus = 'pending';
     }
 
     onUpdate(admission.id, {
