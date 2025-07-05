@@ -12,11 +12,12 @@ import { AdmissionCard } from './AdmissionCard';
 
 interface DashboardProps {
   admissions: Admission[];
+  loading?: boolean;
   onNewAdmission: (admission: Omit<Admission, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onUpdateAdmission: (admissionId: string, updates: Partial<Admission>) => void;
 }
 
-export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: DashboardProps) {
+export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdateAdmission }: DashboardProps) {
   const { user, userRoles } = useSupabaseAuth();
   const [showNewAdmission, setShowNewAdmission] = useState(false);
 
@@ -66,14 +67,18 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.doctorId === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
-      // Show admissions from doctors in their clinic
-      filtered = filtered.filter(admission => 
-        admission.doctor.clinic === currentUser.clinic && 
-        admission.doctor.department === currentUser.department
-      );
+      // Show admissions from doctors in their clinic - for approved/confirmed, show all from clinic
+      if (status === 'approved' || status === 'confirmed') {
+        filtered = filtered.filter(admission => 
+          admission.doctor.clinic === currentUser.clinic && 
+          admission.doctor.department === currentUser.department
+        );
+      }
     } else if (currentUser.role === 'department_director') {
-      // Show admissions from all clinics in their department
-      filtered = filtered.filter(admission => admission.doctor.department === currentUser.department);
+      // Show admissions from all clinics in their department - for approved/confirmed, show all from department
+      if (status === 'approved' || status === 'confirmed') {
+        filtered = filtered.filter(admission => admission.doctor.department === currentUser.department);
+      }
     }
     // Hospital director sees all admissions
     
@@ -217,11 +222,11 @@ export function Dashboard({ admissions, onNewAdmission, onUpdateAdmission }: Das
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-semibold">Επιβεβαιωμένες Εισαγωγές</h3>
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" onClick={() => window.print()}>
                       <Calendar className="h-4 w-4 mr-2" />
                       Ημερολόγιο
                     </Button>
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" onClick={() => window.print()}>
                       <Printer className="h-4 w-4 mr-2" />
                       Εκτύπωση
                     </Button>

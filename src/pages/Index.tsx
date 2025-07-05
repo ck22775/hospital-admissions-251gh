@@ -1,52 +1,16 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { AuthPage } from '@/components/auth/AuthPage';
 import { Dashboard } from '@/components/Dashboard';
 import { AdminPanel } from '@/components/AdminPanel';
 import { AuthProvider, useSupabaseAuth } from '@/hooks/useSupabaseAuth';
-import { Admission } from '@/types/hospital';
-import { toast } from '@/hooks/use-toast';
+import { useAdmissions } from '@/hooks/useAdmissions';
 import { Logo } from '@/components/ui/logo';
 import { Header } from '@/components/Header';
 
 function AppContent() {
   const { user, userRoles, loading, profileStatus } = useSupabaseAuth();
-  const [admissions, setAdmissions] = useState<Admission[]>([]);
-
-  console.log('AppContent render:', { user: user?.email, userRoles, loading, profileStatus });
-
-  // Initialize with empty admissions array
-  useEffect(() => {
-    setAdmissions([]);
-  }, []);
-
-  const handleNewAdmission = (newAdmission: Omit<Admission, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const admission: Admission = {
-      ...newAdmission,
-      id: Date.now().toString(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    
-    setAdmissions(prev => [...prev, admission]);
-    toast({
-      title: "Επιτυχής Δημιουργία",
-      description: "Η εισαγωγή δημιουργήθηκε επιτυχώς"
-    });
-  };
-
-  const handleUpdateAdmission = (admissionId: string, updates: Partial<Admission>) => {
-    setAdmissions(prev => prev.map(admission => 
-      admission.id === admissionId 
-        ? { ...admission, ...updates, updatedAt: new Date() }
-        : admission
-    ));
-    
-    toast({
-      title: "Επιτυχής Ενημέρωση",
-      description: "Η εισαγωγή ενημερώθηκε επιτυχώς"
-    });
-  };
+  const { admissions, loading: admissionsLoading, createAdmission, updateAdmission } = useAdmissions();
 
   if (loading) {
     console.log('Showing loading screen');
@@ -138,8 +102,9 @@ function AppContent() {
       <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <Dashboard 
           admissions={admissions}
-          onNewAdmission={handleNewAdmission}
-          onUpdateAdmission={handleUpdateAdmission}
+          loading={admissionsLoading}
+          onNewAdmission={createAdmission}
+          onUpdateAdmission={updateAdmission}
         />
       </div>
     </div>

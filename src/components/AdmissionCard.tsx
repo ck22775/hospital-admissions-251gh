@@ -225,11 +225,11 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
           </div>
         )}
 
-        {!readonly && (canApprove() || canReject() || canConfirm()) && (
+        {!readonly && (canApprove() || canReject() || canConfirm() || admission.status === 'pending') && (
           <>
             <Separator />
             <div className="space-y-4">
-              {canConfirm() && (
+              {(canConfirm() || admission.status === 'pending') && (
                 <div className="flex items-center space-x-2">
                   <Switch
                     id="surgery"
@@ -254,7 +254,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
               
               <div className="flex space-x-2">
                 {canApprove() && (
-                  <Button onClick={handleApprove} className="flex-1">
+                  <Button onClick={handleApprove} className="flex-1 bg-green-600 hover:bg-green-700 text-white">
                     <CheckCircle className="h-4 w-4 mr-2" />
                     Έγκριση
                   </Button>
