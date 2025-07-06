@@ -229,7 +229,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
           <>
             <Separator />
             <div className="space-y-4">
-              {(canConfirm() || admission.status === 'pending') && (
+              {(canConfirm() || admission.status === 'pending' || currentUser.id === admission.doctorId) && (
                 <div className="flex items-center space-x-2">
                   <Switch
                     id="surgery"
