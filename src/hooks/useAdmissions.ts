@@ -66,22 +66,34 @@ export function useAdmissions() {
     if (!user) return;
 
     try {
+      // Determine the correct status and approval stage based on patient type
+      let status = 'pending';
+      let approvalStage = 'pending_clinic_director';
+      
+      // Regular patients (not "Μη Δικαιούχος") are auto-approved and go to confirmed status
+      if (admission.patient.type !== 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)') {
+        status = 'approved';
+        approvalStage = 'approved';
+      }
+
       const { data, error } = await supabase
         .from('admissions')
         .insert({
           patient_first_name: admission.patient.name.split(' ')[0],
           patient_last_name: admission.patient.name.split(' ').slice(1).join(' '),
           social_insurance_number: admission.patient.amka,
-          phone_number: admission.patient.phone,
+          phone_number: admission.patient.phone || '',
           patient_type: admission.patient.type,
           admission_date: admission.admissionDate.toISOString().split('T')[0],
           admission_diagnosis: admission.reason,
           doctor_name: admission.doctor.name,
           created_by: user.id,
           creator_role: admission.doctor.role,
-          status: admission.status,
+          status: status,
+          approval_stage: approvalStage,
           clinic: admission.reason, // Using reason as clinic for now
-          admission_type: 'scheduled'
+          admission_type: 'scheduled',
+          doctor_final_confirmation: false
         })
         .select()
         .single();

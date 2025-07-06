@@ -9,6 +9,8 @@ import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Admission, User } from '@/types/hospital';
 import { NewAdmissionDialog } from './NewAdmissionDialog';
 import { AdmissionCard } from './AdmissionCard';
+import { CalendarDialog } from './calendar/CalendarDialog';
+import { AdmissionsPrintReport } from './print/AdmissionsPrintReport';
 
 interface DashboardProps {
   admissions: Admission[];
@@ -20,6 +22,9 @@ interface DashboardProps {
 export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdateAdmission }: DashboardProps) {
   const { user, userRoles } = useSupabaseAuth();
   const [showNewAdmission, setShowNewAdmission] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [showPrintReport, setShowPrintReport] = useState(false);
+  const [selectedPrintDate, setSelectedPrintDate] = useState<Date>(new Date());
 
   if (!user) return null;
 
@@ -105,6 +110,15 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const displayApprovedAdmissions = currentUser.role === 'receptionist' ? [] : approvedAdmissions;
   const displayRejectedAdmissions = currentUser.role === 'receptionist' ? [] : rejectedAdmissions;
   const displayConfirmedAdmissions = currentUser.role === 'receptionist' ? getReceptionistAdmissions('confirmed') : confirmedAdmissions;
+
+  const handleCalendarView = (date: Date) => {
+    setSelectedPrintDate(date);
+    setShowPrintReport(true);
+  };
+
+  const handlePrintReport = () => {
+    setShowPrintReport(true);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -222,11 +236,11 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-semibold">Επιβεβαιωμένες Εισαγωγές</h3>
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="sm" onClick={() => window.print()}>
+                    <Button variant="outline" size="sm" onClick={() => setShowCalendar(true)}>
                       <Calendar className="h-4 w-4 mr-2" />
                       Ημερολόγιο
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => window.print()}>
+                    <Button variant="outline" size="sm" onClick={handlePrintReport}>
                       <Printer className="h-4 w-4 mr-2" />
                       Εκτύπωση
                     </Button>
@@ -262,8 +276,40 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
           open={showNewAdmission}
           onClose={() => setShowNewAdmission(false)}
           onSubmit={onNewAdmission}
-           currentUser={currentUser}
+          currentUser={currentUser}
         />
+      )}
+
+      {showCalendar && (
+        <CalendarDialog
+          open={showCalendar}
+          onClose={() => setShowCalendar(false)}
+          admissions={displayConfirmedAdmissions}
+          onViewDate={handleCalendarView}
+        />
+      )}
+
+      {showPrintReport && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg max-w-6xl max-h-[90vh] overflow-auto relative">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute top-4 right-4 z-10 no-print"
+              onClick={() => setShowPrintReport(false)}
+            >
+              ×
+            </Button>
+            <AdmissionsPrintReport
+              admissions={displayConfirmedAdmissions}
+              selectedDate={selectedPrintDate}
+            />
+            <div className="p-4 border-t no-print flex justify-center space-x-2">
+              <Button onClick={() => window.print()}>Εκτύπωση</Button>
+              <Button variant="outline" onClick={() => setShowPrintReport(false)}>Κλείσιμο</Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
