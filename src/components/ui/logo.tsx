@@ -7,8 +7,8 @@ export function Logo({ className = "h-16 w-16" }: LogoProps) {
   return (
     <div className={`flex items-center justify-center ${className}`}>
       <img 
-        src="/lovable-uploads/1e8b4f88-72b3-4e5c-a9e5-a0b8c7b4d2e3.png" 
-        alt="251 ΓΝΑ Logo" 
+        src="/lovable-uploads/c88e7c30-cfef-4882-a738-2dc592e96ac6.png" 
+        alt="251 Γενικό Νοσοκομείο Αεροπορίας Logo" 
         className={`object-contain ${className}`}
         onError={(e) => {
           console.error('Logo image failed to load:', e);

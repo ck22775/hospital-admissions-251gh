@@ -45,14 +45,14 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0" style={{ width: 'var(--radix-popover-trigger-width)' }}>
-          <Command shouldFilter={false}>
+        <PopoverContent className="w-full p-0 z-[9999]" style={{ width: 'var(--radix-popover-trigger-width)' }}>
+          <Command shouldFilter={false} className="pointer-events-auto">
             <CommandInput
               placeholder="Αναζήτηση διάγνωσης..."
               value={searchTerm}
               onValueChange={setSearchTerm}
             />
-            <CommandList className="max-h-[300px] overflow-y-auto">
+            <CommandList className="max-h-[300px] overflow-y-auto pointer-events-auto">
               <CommandEmpty>
                 {searchTerm ? 'Δεν βρέθηκε διάγνωση με αυτόν τον όρο.' : 'Δεν υπάρχουν διαγνώσεις.'}
               </CommandEmpty>
