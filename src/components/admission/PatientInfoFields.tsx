@@ -55,7 +55,7 @@ export function PatientInfoFields({ formData, onChange }: PatientInfoFieldsProps
         
         <div>
           <Label>Ιδιότητα Ασθενούς *</Label>
-          <Select onValueChange={(value) => onChange('patientType', value as Patient['type'])}>
+          <Select value={formData.patientType} onValueChange={(value) => onChange('patientType', value as Patient['type'])}>
             <SelectTrigger>
               <SelectValue placeholder="Επιλέξτε ιδιότητα ασθενούς" />
             </SelectTrigger>

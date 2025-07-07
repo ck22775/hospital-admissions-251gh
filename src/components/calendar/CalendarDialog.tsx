@@ -18,9 +18,10 @@ export function CalendarDialog({ open, onClose, admissions, onViewDate }: Calend
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
   const getAdmissionsForDate = (date: Date) => {
-    return admissions.filter(admission => 
-      format(admission.admissionDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')
-    );
+    return admissions.filter(admission => {
+      const admissionDate = new Date(admission.admissionDate);
+      return format(admissionDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd');
+    });
   };
 
   const dateAdmissions = getAdmissionsForDate(selectedDate);
