@@ -45,7 +45,7 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0 z-[9999]" style={{ width: 'var(--radix-popover-trigger-width)' }}>
+        <PopoverContent className="w-full p-0 z-[99999] pointer-events-auto" style={{ width: 'var(--radix-popover-trigger-width)' }}>
           <Command shouldFilter={false} className="pointer-events-auto">
             <CommandInput
               placeholder="Αναζήτηση διάγνωσης..."
