@@ -41,28 +41,37 @@ export function AdminPanel() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       <Header />
-      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <div className="space-y-6">
-          <div className="flex flex-col space-y-4 sm:flex-row sm:justify-between sm:items-center sm:space-y-0">
-            <h1 className="text-2xl font-bold text-gray-900">Διαχείριση Χρηστών</h1>
-            <div className="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-4 sm:items-center">
-              <div className="relative">
-                <Input
-                  placeholder="Αναζήτηση χρηστών..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full sm:w-80 pl-4"
-                />
+      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div className="space-y-8">
+          {/* Header Section */}
+          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+            <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center space-y-4 lg:space-y-0">
+              <div>
+                <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Διαχείριση Χρηστών</h1>
+                <p className="text-slate-600 dark:text-slate-400 mt-2">Διαχειριστείτε τους χρήστες του συστήματος</p>
               </div>
-              <div className="text-sm text-gray-600 bg-gray-100 px-3 py-2 rounded">
-                {filteredProfiles.length} από {profiles.length} χρήστες
+              <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 sm:items-center">
+                <div className="relative">
+                  <Input
+                    placeholder="Αναζήτηση χρηστών..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full sm:w-80 pl-4 h-11 bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600"
+                  />
+                </div>
+                <div className="flex items-center bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600">
+                  <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    {filteredProfiles.length} από {profiles.length} χρήστες
+                  </span>
+                </div>
               </div>
             </div>
           </div>
           
-          <div className="grid gap-4">
+          {/* Users Grid */}
+          <div className="grid gap-6">
             {filteredProfiles.map((profile) => (
               <UserCard
                 key={profile.id}
@@ -73,6 +82,14 @@ export function AdminPanel() {
                 onEditUser={handleEditUser}
               />
             ))}
+            
+            {filteredProfiles.length === 0 && (
+              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-12 text-center">
+                <div className="text-slate-400 dark:text-slate-500 text-lg">
+                  {searchTerm ? 'Δεν βρέθηκαν χρήστες με αυτά τα κριτήρια' : 'Δεν υπάρχουν χρήστες'}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
