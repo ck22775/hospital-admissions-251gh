@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -42,7 +43,7 @@ export function DatePicker({
           {date ? format(date, "PPP", { locale: el }) : <span>{placeholder}</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0">
+      <PopoverContent className="w-auto p-0 z-[100001]">
         <Calendar
           mode="single"
           selected={date}

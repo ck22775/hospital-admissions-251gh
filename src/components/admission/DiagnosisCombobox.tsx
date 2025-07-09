@@ -18,15 +18,20 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Memoized filter for better performance
   const filteredDiagnoses = useMemo(() => {
-    if (!searchTerm.trim()) return diagnoses.slice(0, 50); // Show first 50 when no search
+    if (!searchTerm.trim()) return diagnoses.slice(0, 50);
     return diagnoses.filter(diagnosis =>
       diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [diagnoses, searchTerm]);
 
   const selectedDiagnosis = diagnoses.find(d => d.id.toString() === value);
+
+  const handleSelect = (selectedValue: string) => {
+    onChange(selectedValue);
+    setOpen(false);
+    setSearchTerm('');
+  };
 
   return (
     <div>
@@ -45,14 +50,14 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0 z-[99999] pointer-events-auto" style={{ width: 'var(--radix-popover-trigger-width)' }}>
-          <Command shouldFilter={false} className="pointer-events-auto">
+        <PopoverContent className="w-full p-0 z-[100001]" style={{ width: 'var(--radix-popover-trigger-width)' }}>
+          <Command shouldFilter={false}>
             <CommandInput
               placeholder="Αναζήτηση διάγνωσης..."
               value={searchTerm}
               onValueChange={setSearchTerm}
             />
-            <CommandList className="max-h-[300px] overflow-y-auto pointer-events-auto">
+            <CommandList className="max-h-[300px] overflow-y-auto">
               <CommandEmpty>
                 {searchTerm ? 'Δεν βρέθηκε διάγνωση με αυτόν τον όρο.' : 'Δεν υπάρχουν διαγνώσεις.'}
               </CommandEmpty>
@@ -61,11 +66,7 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
                   <CommandItem
                     key={diagnosis.id}
                     value={diagnosis.id.toString()}
-                    onSelect={() => {
-                      onChange(diagnosis.id.toString());
-                      setOpen(false);
-                      setSearchTerm('');
-                    }}
+                    onSelect={() => handleSelect(diagnosis.id.toString())}
                   >
                     <Check
                       className={cn(

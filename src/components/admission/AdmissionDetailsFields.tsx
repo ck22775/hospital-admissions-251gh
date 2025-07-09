@@ -35,7 +35,7 @@ export function AdmissionDetailsFields({ formData, clinics, onChange }: Admissio
             <SelectTrigger>
               <SelectValue placeholder="Επιλέξτε κλινική" />
             </SelectTrigger>
-            <SelectContent className="max-h-[200px] overflow-y-auto">
+            <SelectContent className="max-h-[200px] overflow-y-auto z-[100001]">
               {clinics.map(clinic => (
                 <SelectItem key={clinic.id} value={clinic.id}>
                   {clinic.name}
@@ -54,7 +54,7 @@ export function AdmissionDetailsFields({ formData, clinics, onChange }: Admissio
             <SelectTrigger>
               <SelectValue placeholder="Επιλέξτε είδος εισαγωγής" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="z-[100001]">
               {admissionTypes.map(type => (
                 <SelectItem key={type} value={type}>
                   {type}
@@ -83,7 +83,7 @@ export function AdmissionDetailsFields({ formData, clinics, onChange }: Admissio
               }
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
+          <PopoverContent className="w-auto p-0 z-[100001]" align="start">
             <Calendar
               mode="single"
               selected={formData.admissionDate}
