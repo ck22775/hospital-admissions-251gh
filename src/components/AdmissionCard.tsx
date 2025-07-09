@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -24,23 +23,25 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   const [surgery, setSurgery] = useState(admission.surgery);
   const [showWorkflow, setShowWorkflow] = useState(false);
 
+  const isNonBeneficiary = admission.patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)';
+
   const canApprove = () => {
     // For regular patients (non-beneficiary), they are auto-approved, so no manual approval needed
-    if (admission.patient.type !== 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)') {
+    if (!isNonBeneficiary) {
       return false;
     }
     
     // For non-beneficiary patients, check workflow chain
     const lastStep = admission.workflow[admission.workflow.length - 1];
     
-    // Clinic director can approve if last action was 'created' by doctor
+    // Clinic director can approve if status is pending and last action was 'created' by doctor
     if (currentUser.role === 'clinic_director' && 
         admission.status === 'pending' &&
         lastStep?.action === 'created') {
       return true;
     }
     
-    // Department director can approve if last action was 'approved' by clinic director
+    // Department director can approve if status is pending and last action was 'approved' by clinic director
     if (currentUser.role === 'department_director' && 
         admission.status === 'pending' &&
         lastStep?.action === 'approved' && 
@@ -48,7 +49,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
       return true;
     }
     
-    // Hospital director can approve if last action was 'approved' by department director
+    // Hospital director can approve if status is pending and last action was 'approved' by department director
     if (currentUser.role === 'hospital_director' && 
         admission.status === 'pending' &&
         lastStep?.action === 'approved' && 
@@ -60,7 +61,8 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   };
 
   const canReject = () => {
-    return canApprove();
+    // Only non-beneficiary patients can be rejected, and only during the approval chain
+    return isNonBeneficiary && canApprove();
   };
 
   const canConfirm = () => {
@@ -81,8 +83,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
     let newStatus = admission.status;
     
     // For non-beneficiary patients, final approval by hospital director moves to 'approved' status
-    if (admission.patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' && 
-        currentUser.role === 'hospital_director') {
+    if (isNonBeneficiary && currentUser.role === 'hospital_director') {
       newStatus = 'approved';
     } else {
       // For all other approvals in the chain, keep status as 'pending'
@@ -149,13 +150,34 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
     }
   };
 
+  const getNextApprover = () => {
+    if (!isNonBeneficiary || admission.status !== 'pending') return null;
+    
+    const lastStep = admission.workflow[admission.workflow.length - 1];
+    
+    if (lastStep?.action === 'created') {
+      return 'Αναμένει έγκριση από Διευθυντή Κλινικής';
+    } else if (lastStep?.action === 'approved' && lastStep?.user.role === 'clinic_director') {
+      return 'Αναμένει έγκριση από Διευθυντή Τμήματος';
+    } else if (lastStep?.action === 'approved' && lastStep?.user.role === 'department_director') {
+      return 'Αναμένει έγκριση από Διοικητή Νοσοκομείου';
+    }
+    
+    return null;
+  };
+
   return (
     <Card className="w-full">
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>
             <CardTitle className="text-lg font-semibold">{admission.patient.name}</CardTitle>
-            <p className="text-sm text-gray-600">{admission.patient.type}</p>
+            <div className="flex flex-col space-y-1">
+              <p className="text-sm text-gray-600">{admission.patient.type}</p>
+              {getNextApprover() && (
+                <p className="text-xs text-orange-600 font-medium">{getNextApprover()}</p>
+              )}
+            </div>
           </div>
           {getStatusBadge()}
         </div>
@@ -225,11 +247,11 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
           </div>
         )}
 
-        {!readonly && (canApprove() || canReject() || canConfirm() || admission.status === 'pending') && (
+        {!readonly && (canApprove() || canReject() || canConfirm()) && (
           <>
             <Separator />
             <div className="space-y-4">
-              {(canConfirm() || admission.status === 'pending' || currentUser.id === admission.doctorId) && (
+              {canConfirm() && (
                 <div className="flex items-center space-x-2">
                   <Switch
                     id="surgery"

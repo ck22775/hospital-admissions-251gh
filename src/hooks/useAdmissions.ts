@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Admission } from '@/types/hospital';
@@ -66,12 +67,14 @@ export function useAdmissions() {
     if (!user) return;
 
     try {
-      // Determine the correct status and approval stage based on patient type
-      let status = 'pending';
+      const isNonBeneficiary = admission.patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)';
+      
+      // Determine the correct status based on patient type
+      let status = 'pending'; // For non-beneficiary patients, start with pending
       let approvalStage = 'pending_clinic_director';
       
-      // Regular patients (not "Μη Δικαιούχος") are auto-approved and go to confirmed status
-      if (admission.patient.type !== 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)') {
+      // Regular patients (not "Μη Δικαιούχος") are auto-approved
+      if (!isNonBeneficiary) {
         status = 'approved';
         approvalStage = 'approved';
       }
