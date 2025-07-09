@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -26,34 +27,20 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   const isNonBeneficiary = admission.patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)';
 
   const canApprove = () => {
-    // For regular patients (non-beneficiary), they are auto-approved, so no manual approval needed
-    if (!isNonBeneficiary) {
+    if (!isNonBeneficiary || admission.status !== 'pending') {
       return false;
     }
     
-    // For non-beneficiary patients, check workflow chain
-    const lastStep = admission.workflow[admission.workflow.length - 1];
-    
-    // Clinic director can approve if status is pending and last action was 'created' by doctor
-    if (currentUser.role === 'clinic_director' && 
-        admission.status === 'pending' &&
-        lastStep?.action === 'created') {
+    // Sequential approval based on approval_stage from database
+    if (currentUser.role === 'clinic_director' && admission.approval_stage === 'pending_clinic_director') {
       return true;
     }
     
-    // Department director can approve if status is pending and last action was 'approved' by clinic director
-    if (currentUser.role === 'department_director' && 
-        admission.status === 'pending' &&
-        lastStep?.action === 'approved' && 
-        lastStep?.user.role === 'clinic_director') {
+    if (currentUser.role === 'department_director' && admission.approval_stage === 'pending_department_director') {
       return true;
     }
     
-    // Hospital director can approve if status is pending and last action was 'approved' by department director
-    if (currentUser.role === 'hospital_director' && 
-        admission.status === 'pending' &&
-        lastStep?.action === 'approved' && 
-        lastStep?.user.role === 'department_director') {
+    if (currentUser.role === 'hospital_director' && admission.approval_stage === 'pending_hospital_director') {
       return true;
     }
     
@@ -61,13 +48,17 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   };
 
   const canReject = () => {
-    // Only non-beneficiary patients can be rejected, and only during the approval chain
-    return isNonBeneficiary && canApprove();
+    return canApprove(); // Same logic as approve
   };
 
   const canConfirm = () => {
     // Only the original creator can confirm when status is approved
     return currentUser.id === admission.doctorId && admission.status === 'approved';
+  };
+
+  const canEditSurgery = () => {
+    // Surgery can be edited while admission is pending (by creator) or during confirmation
+    return (currentUser.id === admission.doctorId && admission.status === 'pending') || canConfirm();
   };
 
   const handleApprove = () => {
@@ -80,18 +71,23 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
       timestamp: new Date()
     };
 
+    // Determine next approval stage or final approval
     let newStatus = admission.status;
+    let nextApprovalStage = admission.approval_stage;
     
-    // For non-beneficiary patients, final approval by hospital director moves to 'approved' status
-    if (isNonBeneficiary && currentUser.role === 'hospital_director') {
+    if (currentUser.role === 'clinic_director') {
+      nextApprovalStage = 'pending_department_director';
+    } else if (currentUser.role === 'department_director') {
+      nextApprovalStage = 'pending_hospital_director';
+    } else if (currentUser.role === 'hospital_director') {
       newStatus = 'approved';
-    } else {
-      // For all other approvals in the chain, keep status as 'pending'
-      newStatus = 'pending';
+      nextApprovalStage = 'approved';
     }
 
     onUpdate(admission.id, {
       status: newStatus,
+      approval_stage: nextApprovalStage,
+      surgery, // Include current surgery setting
       workflow: [...admission.workflow, newStep]
     });
 
@@ -110,6 +106,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
 
     onUpdate(admission.id, {
       status: 'rejected',
+      approval_stage: 'rejected',
       workflow: [...admission.workflow, newStep]
     });
 
@@ -135,6 +132,14 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
     setComment('');
   };
 
+  const handleSurgeryUpdate = () => {
+    if (canEditSurgery() && admission.status === 'pending') {
+      onUpdate(admission.id, {
+        surgery
+      });
+    }
+  };
+
   const getStatusBadge = () => {
     switch (admission.status) {
       case 'pending':
@@ -153,17 +158,16 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   const getNextApprover = () => {
     if (!isNonBeneficiary || admission.status !== 'pending') return null;
     
-    const lastStep = admission.workflow[admission.workflow.length - 1];
-    
-    if (lastStep?.action === 'created') {
-      return 'Αναμένει έγκριση από Διευθυντή Κλινικής';
-    } else if (lastStep?.action === 'approved' && lastStep?.user.role === 'clinic_director') {
-      return 'Αναμένει έγκριση από Διευθυντή Τμήματος';
-    } else if (lastStep?.action === 'approved' && lastStep?.user.role === 'department_director') {
-      return 'Αναμένει έγκριση από Διοικητή Νοσοκομείου';
+    switch (admission.approval_stage) {
+      case 'pending_clinic_director':
+        return 'Αναμένει έγκριση από Διευθυντή Κλινικής';
+      case 'pending_department_director':
+        return 'Αναμένει έγκριση από Διευθυντή Τμήματος';
+      case 'pending_hospital_director':
+        return 'Αναμένει έγκριση από Διοικητή Νοσοκομείου';
+      default:
+        return null;
     }
-    
-    return null;
   };
 
   return (
@@ -247,16 +251,21 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
           </div>
         )}
 
-        {!readonly && (canApprove() || canReject() || canConfirm()) && (
+        {!readonly && (canApprove() || canReject() || canConfirm() || canEditSurgery()) && (
           <>
             <Separator />
             <div className="space-y-4">
-              {canConfirm() && (
+              {canEditSurgery() && (
                 <div className="flex items-center space-x-2">
                   <Switch
                     id="surgery"
                     checked={surgery}
-                    onCheckedChange={setSurgery}
+                    onCheckedChange={(checked) => {
+                      setSurgery(checked);
+                      if (admission.status === 'pending') {
+                        handleSurgeryUpdate();
+                      }
+                    }}
                   />
                   <Label htmlFor="surgery">Χειρουργείο</Label>
                 </div>

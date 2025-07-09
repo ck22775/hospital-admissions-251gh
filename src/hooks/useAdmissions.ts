@@ -49,6 +49,7 @@ export function useAdmissions() {
         admissionDate: new Date(record.admission_date),
         reason: record.admission_diagnosis,
         status: record.status as Admission['status'],
+        approval_stage: record.approval_stage,
         surgery: record.doctor_final_confirmation || false,
         workflow: [],
         createdAt: new Date(record.created_at || ''),
@@ -69,8 +70,8 @@ export function useAdmissions() {
     try {
       const isNonBeneficiary = admission.patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)';
       
-      // Determine the correct status based on patient type
-      let status = 'pending'; // For non-beneficiary patients, start with pending
+      // Determine the correct status and approval stage based on patient type
+      let status = 'pending';
       let approvalStage = 'pending_clinic_director';
       
       // Regular patients (not "Μη Δικαιούχος") are auto-approved
@@ -96,7 +97,7 @@ export function useAdmissions() {
           approval_stage: approvalStage,
           clinic: admission.reason, // Using reason as clinic for now
           admission_type: 'scheduled',
-          doctor_final_confirmation: false
+          doctor_final_confirmation: admission.surgery || false
         })
         .select()
         .single();
@@ -120,6 +121,7 @@ export function useAdmissions() {
       const updateData: any = {};
       
       if (updates.status) updateData.status = updates.status;
+      if (updates.approval_stage) updateData.approval_stage = updates.approval_stage;
       if (updates.surgery !== undefined) updateData.doctor_final_confirmation = updates.surgery;
       
       const { error } = await supabase

@@ -27,6 +27,7 @@ export interface Admission {
   admissionDate: Date;
   reason: string;
   status: 'pending' | 'approved' | 'rejected' | 'confirmed';
+  approval_stage?: string; // Add this field to track approval stages
   surgery: boolean;
   createdAt: Date;
   updatedAt: Date;
