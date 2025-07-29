@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -195,16 +194,6 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                 <TabsContent value="approved" className="space-y-4">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="text-lg font-semibold">Εγκεκριμένες Εισαγωγές</h3>
-                    <div className="flex space-x-2">
-                      <Button variant="outline" size="sm" onClick={() => openCalendar(displayApprovedAdmissions)}>
-                        <Calendar className="h-4 w-4 mr-2" />
-                        Ημερολόγιο
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => handlePrintReport(displayApprovedAdmissions)}>
-                        <Printer className="h-4 w-4 mr-2" />
-                        Εκτύπωση
-                      </Button>
-                    </div>
                   </div>
                   {displayApprovedAdmissions.length === 0 ? (
                     <Card>
@@ -229,16 +218,6 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                 <TabsContent value="rejected" className="space-y-4">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="text-lg font-semibold">Απορριφθείσες Εισαγωγές</h3>
-                    <div className="flex space-x-2">
-                      <Button variant="outline" size="sm" onClick={() => openCalendar(displayRejectedAdmissions)}>
-                        <Calendar className="h-4 w-4 mr-2" />
-                        Ημερολόγιο
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => handlePrintReport(displayRejectedAdmissions)}>
-                        <Printer className="h-4 w-4 mr-2" />
-                        Εκτύπωση
-                      </Button>
-                    </div>
                   </div>
                   {displayRejectedAdmissions.length === 0 ? (
                     <Card>
