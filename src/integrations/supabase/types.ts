@@ -341,6 +341,10 @@ export type Database = {
         Args: { _user_id: string }
         Returns: undefined
       }
+      test_data_access: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
     }
     Enums: {
       user_role:
