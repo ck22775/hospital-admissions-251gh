@@ -283,7 +283,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
               Η εισαγωγή έχει εγκριθεί από όλα τα επίπεδα. Κάντε κλικ για οριστικοποίηση.
             </p>
             <Button 
-              onClick={handleFinalConfirmation}
+              onClick={handleFinalConfirmation}Confirm
               className="w-full bg-green-600 hover:bg-green-700"
               size="sm"
               disabled={isUpdating}
