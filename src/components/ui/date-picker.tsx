@@ -39,13 +39,13 @@ export function DatePicker({
   };
 
   return (
-    <div className="pointer-events-auto">
+    <div className="w-full">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             variant={"outline"}
             className={cn(
-              "w-full justify-start text-left font-normal pointer-events-auto cursor-pointer",
+              "w-full justify-start text-left font-normal",
               !date && "text-muted-foreground",
               className
             )}
@@ -55,14 +55,14 @@ export function DatePicker({
             {date ? format(date, "dd/MM/yyyy", { locale: el }) : <span>{placeholder}</span>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0 pointer-events-auto bg-white z-50" align="start">
+        <PopoverContent className="w-auto p-0 bg-white z-[9999]" align="start">
           <Calendar
             mode="single"
             selected={date}
             onSelect={handleDateSelect}
             initialFocus
             locale={el}
-            className="p-3 pointer-events-auto bg-white"
+            className="bg-white"
           />
         </PopoverContent>
       </Popover>

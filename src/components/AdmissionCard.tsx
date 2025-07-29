@@ -66,7 +66,6 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
       currentUserId: currentUser.id
     });
     
-    // Fixed logic: check for approved status AND approved approval_stage
     return admission.status === 'approved' && 
            admission.approval_stage === 'approved' &&
            currentUser.role === 'doctor' && 
@@ -126,7 +125,6 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
     if (readonly) return;
     
     setSurgeryEnabled(enabled);
-    // Also update the admission immediately
     onUpdateAdmission(admission.id, { surgery: enabled });
   };
 
