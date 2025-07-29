@@ -40,6 +40,9 @@ export function useAdmissionData(open: boolean) {
       }
       
       console.log('Successfully fetched diagnoses:', data?.length || 0);
+      if (data && data.length > 0) {
+        console.log('Sample diagnoses:', data.slice(0, 3));
+      }
       setDiagnoses(data || []);
     } catch (error) {
       console.error('Error in fetchDiagnoses:', error);
@@ -61,6 +64,9 @@ export function useAdmissionData(open: boolean) {
       }
       
       console.log('Successfully fetched clinics:', data?.length || 0);
+      if (data && data.length > 0) {
+        console.log('Sample clinics:', data.slice(0, 3));
+      }
       setClinics(data || []);
     } catch (error) {
       console.error('Error in fetchClinics:', error);

@@ -50,7 +50,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
 
   const filteredDiagnoses = diagnoses.filter(d => 
     d.diagnosis_name.toLowerCase().includes(diagnosisSearch.toLowerCase())
-  ).slice(0, 50);
+  ).slice(0, 100);
 
   const selectedDiagnosis = diagnoses.find(d => d.id.toString() === formData.diagnosis);
   const selectedClinic = clinics.find(c => c.id === formData.clinic);
@@ -188,7 +188,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                   <span className="ml-2">▼</span>
                 </button>
                 {showPatientTypeDropdown && (
-                  <div className="absolute top-full left-0 right-0 z-[10000] mt-1 max-h-60 overflow-auto rounded-md border bg-background shadow-lg">
+                  <div className="absolute top-full left-0 right-0 z-[10000] mt-1 max-h-60 overflow-auto rounded-md border bg-white shadow-lg">
                     {patientTypes.map(type => (
                       <button
                         key={type}
@@ -197,7 +197,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                           setFormData(prev => ({ ...prev, patientType: type as Patient['type'] }));
                           setShowPatientTypeDropdown(false);
                         }}
-                        className="w-full px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                        className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 bg-white text-gray-900"
                       >
                         {type}
                       </button>
@@ -220,19 +220,19 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                   <Search className="ml-2 h-4 w-4" />
                 </button>
                 {showDiagnosisDropdown && (
-                  <div className="absolute top-full left-0 right-0 z-[10000] mt-1 rounded-md border bg-background shadow-lg">
-                    <div className="p-2 border-b">
+                  <div className="absolute top-full left-0 right-0 z-[10000] mt-1 rounded-md border bg-white shadow-lg">
+                    <div className="p-2 border-b bg-white">
                       <Input
                         placeholder="Αναζήτηση διάγνωσης..."
                         value={diagnosisSearch}
                         onChange={(e) => setDiagnosisSearch(e.target.value)}
-                        className="w-full"
+                        className="w-full bg-white"
                       />
                     </div>
-                    <div className="max-h-60 overflow-auto">
+                    <div className="max-h-60 overflow-auto bg-white">
                       {filteredDiagnoses.length === 0 ? (
-                        <div className="px-3 py-2 text-sm text-muted-foreground">
-                          Δεν βρέθηκε διάγνωση
+                        <div className="px-3 py-2 text-sm text-gray-500 bg-white">
+                          {diagnosisSearch ? `Δεν βρέθηκε διάγνωση με τον όρο "${diagnosisSearch}"` : 'Δεν βρέθηκε διάγνωση'}
                         </div>
                       ) : (
                         filteredDiagnoses.map(diagnosis => (
@@ -244,7 +244,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                               setShowDiagnosisDropdown(false);
                               setDiagnosisSearch('');
                             }}
-                            className="w-full px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                            className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 bg-white text-gray-900"
                           >
                             {diagnosis.diagnosis_name}
                           </button>
@@ -269,7 +269,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                   <span className="ml-2">▼</span>
                 </button>
                 {showClinicDropdown && (
-                  <div className="absolute top-full left-0 right-0 z-[10000] mt-1 max-h-60 overflow-auto rounded-md border bg-background shadow-lg">
+                  <div className="absolute top-full left-0 right-0 z-[10000] mt-1 max-h-60 overflow-auto rounded-md border bg-white shadow-lg">
                     {clinics.map(clinic => (
                       <button
                         key={clinic.id}
@@ -278,7 +278,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                           setFormData(prev => ({ ...prev, clinic: clinic.id }));
                           setShowClinicDropdown(false);
                         }}
-                        className="w-full px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                        className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 bg-white text-gray-900"
                       >
                         {clinic.name}
                       </button>
@@ -298,7 +298,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                   <span className="ml-2">▼</span>
                 </button>
                 {showAdmissionTypeDropdown && (
-                  <div className="absolute top-full left-0 right-0 z-[10000] mt-1 max-h-60 overflow-auto rounded-md border bg-background shadow-lg">
+                  <div className="absolute top-full left-0 right-0 z-[10000] mt-1 max-h-60 overflow-auto rounded-md border bg-white shadow-lg">
                     {admissionTypes.map(type => (
                       <button
                         key={type}
@@ -307,7 +307,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                           setFormData(prev => ({ ...prev, admissionType: type }));
                           setShowAdmissionTypeDropdown(false);
                         }}
-                        className="w-full px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                        className="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 bg-white text-gray-900"
                       >
                         {type}
                       </button>
