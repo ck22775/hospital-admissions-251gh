@@ -107,11 +107,10 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
   };
 
   const handleFinalConfirmation = async () => {
-    console.log('Final confirmation clicked', {
-      surgeryEnabled,
-      admissionId: admission.id,
-      admissionStatus: admission.status
-    });
+    console.log('=== CONFIRMATION BUTTON CLICKED ===');
+    console.log('Current admission:', admission);
+    console.log('Current user:', currentUser);
+    console.log('Surgery enabled:', surgeryEnabled);
     
     setIsUpdating(true);
     
@@ -121,17 +120,16 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
         surgery: surgeryEnabled
       };
       
-      console.log('Sending updates to onUpdateAdmission:', updates);
+      console.log('=== CALLING UPDATE WITH ===', updates);
       
-      // Call the update function - this should trigger the database update
-      onUpdateAdmission(admission.id, updates);
-      console.log('onUpdateAdmission called successfully');
+      // Use await to ensure the update completes
+      await onUpdateAdmission(admission.id, updates);
+      console.log('=== UPDATE COMPLETED ===');
       
     } catch (error) {
-      console.error('Error confirming admission:', error);
+      console.error('=== CONFIRMATION ERROR ===', error);
     } finally {
-      // Keep the button disabled for a moment to prevent double-clicking
-      setTimeout(() => setIsUpdating(false), 2000);
+      setIsUpdating(false);
     }
   };
 
