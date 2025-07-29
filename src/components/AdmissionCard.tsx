@@ -265,7 +265,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
           <div className="w-full space-y-3">
             <h4 className="font-medium text-sm text-green-800">Οριστικοποίηση Εισαγωγής</h4>
             <p className="text-sm text-green-700">
-              Η εισαγωγή έχει εγκριθεί. Πατήστε για οριστικοποίηση.
+              Η εισαγωγή έχει εγκριθεί από όλα τα επίπεδα. Κάντε κλικ για οριστικοποίηση.
             </p>
             <Button 
               onClick={handleFinalConfirmation}
