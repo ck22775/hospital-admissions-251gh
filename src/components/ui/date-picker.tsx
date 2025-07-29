@@ -28,8 +28,15 @@ export function DatePicker({
   placeholder = "Επιλέξτε ημερομηνία",
   className
 }: DatePickerProps) {
+  const [open, setOpen] = React.useState(false);
+
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    onDateChange?.(selectedDate);
+    setOpen(false);
+  };
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant={"outline"}
@@ -47,9 +54,10 @@ export function DatePicker({
         <Calendar
           mode="single"
           selected={date}
-          onSelect={onDateChange}
+          onSelect={handleDateSelect}
           initialFocus
           locale={el}
+          className="p-3 pointer-events-auto"
         />
       </PopoverContent>
     </Popover>

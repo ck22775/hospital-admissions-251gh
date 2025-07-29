@@ -7,6 +7,7 @@ import { Admission } from '@/types/hospital';
 import { format } from 'date-fns';
 import { el } from 'date-fns/locale';
 import { DatePicker } from '@/components/ui/date-picker';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 
 interface SimpleCalendarDialogProps {
   open: boolean;
@@ -31,6 +32,12 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
   const handleViewDate = () => {
     onViewDate(selectedDate);
     onClose();
+  };
+
+  const handleDateSelect = (date: Date | undefined) => {
+    if (date) {
+      setSelectedDate(date);
+    }
   };
 
   return (
@@ -75,15 +82,20 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
               {viewMode === 'picker' ? (
                 <DatePicker
                   date={selectedDate}
-                  onDateChange={(date) => date && setSelectedDate(date)}
+                  onDateChange={handleDateSelect}
                   placeholder="Επιλέξτε ημερομηνία"
                   className="w-full"
                 />
               ) : (
-                <SimpleDatePicker
-                  selectedDate={selectedDate}
-                  onDateChange={setSelectedDate}
-                />
+                <div className="flex justify-center">
+                  <CalendarComponent
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={handleDateSelect}
+                    locale={el}
+                    className="p-3 pointer-events-auto"
+                  />
+                </div>
               )}
             </div>
           </div>
@@ -127,98 +139,5 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
         </div>
       </DialogContent>
     </Dialog>
-  );
-}
-
-// Simple date picker component
-function SimpleDatePicker({ selectedDate, onDateChange }: { selectedDate: Date; onDateChange: (date: Date) => void }) {
-  const [currentMonth, setCurrentMonth] = useState(selectedDate.getMonth());
-  const [currentYear, setCurrentYear] = useState(selectedDate.getFullYear());
-
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
-  const adjustedFirstDay = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1;
-
-  const days = [];
-  for (let i = 0; i < adjustedFirstDay; i++) {
-    days.push(null);
-  }
-  for (let i = 1; i <= daysInMonth; i++) {
-    days.push(i);
-  }
-
-  const monthNames = [
-    'Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος',
-    'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'
-  ];
-
-  const dayNames = ['Δε', 'Τρ', 'Τε', 'Πε', 'Πα', 'Σα', 'Κυ'];
-
-  return (
-    <div className="w-full">
-      <div className="flex items-center justify-between mb-4">
-        <button
-          type="button"
-          onClick={() => {
-            if (currentMonth === 0) {
-              setCurrentMonth(11);
-              setCurrentYear(currentYear - 1);
-            } else {
-              setCurrentMonth(currentMonth - 1);
-            }
-          }}
-          className="p-2 hover:bg-accent rounded text-lg font-bold"
-        >
-          ‹
-        </button>
-        <span className="text-sm font-medium">
-          {monthNames[currentMonth]} {currentYear}
-        </span>
-        <button
-          type="button"
-          onClick={() => {
-            if (currentMonth === 11) {
-              setCurrentMonth(0);
-              setCurrentYear(currentYear + 1);
-            } else {
-              setCurrentMonth(currentMonth + 1);
-            }
-          }}
-          className="p-2 hover:bg-accent rounded text-lg font-bold"
-        >
-          ›
-        </button>
-      </div>
-      
-      <div className="grid grid-cols-7 gap-1 mb-2">
-        {dayNames.map(day => (
-          <div key={day} className="text-center text-xs font-medium text-muted-foreground p-2">
-            {day}
-          </div>
-        ))}
-      </div>
-      
-      <div className="grid grid-cols-7 gap-1">
-        {days.map((day, index) => (
-          <div key={index} className="h-10 w-10">
-            {day && (
-              <button
-                type="button"
-                onClick={() => onDateChange(new Date(currentYear, currentMonth, day))}
-                className={`w-full h-full text-sm rounded hover:bg-accent transition-colors ${
-                  selectedDate.getDate() === day &&
-                  selectedDate.getMonth() === currentMonth &&
-                  selectedDate.getFullYear() === currentYear
-                    ? 'bg-primary text-primary-foreground'
-                    : ''
-                }`}
-              >
-                {day}
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }

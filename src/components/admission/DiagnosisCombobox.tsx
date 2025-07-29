@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -18,11 +18,20 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
+  // Show more results when searching, limit when no search
   const filteredDiagnoses = useMemo(() => {
-    if (!searchTerm.trim()) return diagnoses.slice(0, 50);
-    return diagnoses.filter(diagnosis =>
+    if (!searchTerm.trim()) {
+      // Show first 100 when no search term
+      return diagnoses.slice(0, 100);
+    }
+    
+    // When searching, filter all diagnoses and show up to 200 results
+    const filtered = diagnoses.filter(diagnosis =>
       diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
     );
+    
+    console.log(`Search "${searchTerm}" found ${filtered.length} results`);
+    return filtered.slice(0, 200);
   }, [diagnoses, searchTerm]);
 
   const selectedDiagnosis = diagnoses.find(d => d.id.toString() === value);
@@ -32,6 +41,11 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
     setOpen(false);
     setSearchTerm('');
   };
+
+  // Debug logging
+  useEffect(() => {
+    console.log('Total diagnoses available:', diagnoses.length);
+  }, [diagnoses]);
 
   return (
     <div>
@@ -53,15 +67,26 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
         <PopoverContent className="w-full p-0" style={{ width: 'var(--radix-popover-trigger-width)' }}>
           <Command shouldFilter={false}>
             <CommandInput
-              placeholder="Αναζήτηση διάγνωσης..."
+              placeholder="Πληκτρολογήστε για αναζήτηση..."
               value={searchTerm}
-              onValueChange={setSearchTerm}
+              onValueChange={(value) => {
+                console.log('Search term changed to:', value);
+                setSearchTerm(value);
+              }}
             />
             <CommandList className="max-h-[300px] overflow-y-auto">
               <CommandEmpty>
-                {searchTerm ? 'Δεν βρέθηκε διάγνωση με αυτόν τον όρο.' : 'Δεν υπάρχουν διαγνώσεις.'}
+                {searchTerm 
+                  ? `Δεν βρέθηκε διάγνωση με τον όρο "${searchTerm}"`
+                  : 'Δεν υπάρχουν διαγνώσεις.'
+                }
               </CommandEmpty>
               <CommandGroup>
+                {!searchTerm && (
+                  <div className="px-2 py-1 text-xs text-muted-foreground border-b">
+                    Εμφάνιση πρώτων 100 διαγνώσεων. Πληκτρολογήστε για αναζήτηση.
+                  </div>
+                )}
                 {filteredDiagnoses.map((diagnosis) => (
                   <CommandItem
                     key={diagnosis.id}
