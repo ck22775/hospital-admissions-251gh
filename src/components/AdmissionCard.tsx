@@ -60,12 +60,15 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
     
     console.log('Checking confirmation eligibility:', {
       status: admission.status,
+      approvalStage: admission.approval_stage,
       currentUserRole: currentUser.role,
       doctorId: admission.doctorId,
       currentUserId: currentUser.id
     });
     
+    // Fixed logic: check for approved status AND approved approval_stage
     return admission.status === 'approved' && 
+           admission.approval_stage === 'approved' &&
            currentUser.role === 'doctor' && 
            admission.doctorId === currentUser.id;
   };
