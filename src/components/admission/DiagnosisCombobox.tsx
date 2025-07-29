@@ -18,14 +18,11 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Show more results when searching, limit when no search
   const filteredDiagnoses = useMemo(() => {
     if (!searchTerm.trim()) {
-      // Show first 100 when no search term
       return diagnoses.slice(0, 100);
     }
     
-    // When searching, filter all diagnoses and show up to 200 results
     const filtered = diagnoses.filter(diagnosis =>
       diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -42,9 +39,9 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
     setSearchTerm('');
   };
 
-  // Debug logging
   useEffect(() => {
-    console.log('Total diagnoses available:', diagnoses.length);
+    console.log('DiagnosisCombobox - Total diagnoses available:', diagnoses.length);
+    console.log('Sample diagnoses:', diagnoses.slice(0, 3).map(d => d.diagnosis_name));
   }, [diagnoses]);
 
   return (
@@ -64,26 +61,24 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0" style={{ width: 'var(--radix-popover-trigger-width)' }}>
-          <Command shouldFilter={false}>
+        <PopoverContent className="w-full p-0 z-50 bg-white" style={{ width: 'var(--radix-popover-trigger-width)' }}>
+          <Command shouldFilter={false} className="bg-white">
             <CommandInput
               placeholder="Πληκτρολογήστε για αναζήτηση..."
               value={searchTerm}
-              onValueChange={(value) => {
-                console.log('Search term changed to:', value);
-                setSearchTerm(value);
-              }}
+              onValueChange={setSearchTerm}
+              className="bg-white"
             />
-            <CommandList className="max-h-[300px] overflow-y-auto">
-              <CommandEmpty>
+            <CommandList className="max-h-[300px] overflow-y-auto bg-white">
+              <CommandEmpty className="py-4 text-center text-gray-500">
                 {searchTerm 
                   ? `Δεν βρέθηκε διάγνωση με τον όρο "${searchTerm}"`
                   : 'Δεν υπάρχουν διαγνώσεις.'
                 }
               </CommandEmpty>
-              <CommandGroup>
+              <CommandGroup className="bg-white">
                 {!searchTerm && (
-                  <div className="px-2 py-1 text-xs text-muted-foreground border-b">
+                  <div className="px-2 py-1 text-xs text-muted-foreground border-b bg-gray-50">
                     Εμφάνιση πρώτων 100 διαγνώσεων. Πληκτρολογήστε για αναζήτηση.
                   </div>
                 )}
@@ -92,6 +87,7 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
                     key={diagnosis.id}
                     value={diagnosis.id.toString()}
                     onSelect={() => handleSelect(diagnosis.id.toString())}
+                    className="cursor-pointer hover:bg-gray-100"
                   >
                     <Check
                       className={cn(

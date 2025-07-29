@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { format } from 'date-fns';
 import { el } from 'date-fns/locale';
@@ -11,11 +12,11 @@ interface AdmissionsPrintReportProps {
 export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPrintReportProps) {
   const printDate = selectedDate || new Date();
   const filteredAdmissions = admissions.filter(admission => 
-    format(admission.admissionDate, 'yyyy-MM-dd') === format(printDate, 'yyyy-MM-dd')
+    format(new Date(admission.admissionDate), 'yyyy-MM-dd') === format(printDate, 'yyyy-MM-dd')
   );
 
   return (
-    <div className="print-report bg-white text-black p-8 max-w-4xl mx-auto">
+    <div className="print-report bg-white text-black min-h-screen">
       <style>
         {`
           @media print {
@@ -33,110 +34,142 @@ export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPr
               background: white !important;
               -webkit-print-color-adjust: exact;
               color-adjust: exact;
+              font-size: 12px;
             }
             .no-print {
               display: none !important;
+            }
+            .page-break {
+              page-break-before: always;
+            }
+          }
+          @media screen {
+            .print-report {
+              max-width: 210mm;
+              margin: 0 auto;
+              padding: 20mm;
+              box-shadow: 0 0 10px rgba(0,0,0,0.1);
             }
           }
         `}
       </style>
       
       {/* Header */}
-      <div className="text-center mb-8 border-b-2 border-gray-300 pb-4">
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">
+      <div className="text-center mb-8 pb-6 border-b-2 border-blue-600">
+        <div className="mb-4">
+          <img 
+            src="/lovable-uploads/c88e7c30-cfef-4882-a738-2dc592e96ac6.png" 
+            alt="Hospital Logo" 
+            className="mx-auto h-16 mb-4"
+          />
+        </div>
+        <h1 className="text-2xl font-bold text-blue-800 mb-2">
           251 ΓΕΝΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ΑΕΡΟΠΟΡΙΑΣ
         </h1>
-        <h2 className="text-lg font-semibold text-gray-700 mb-1">
+        <h2 className="text-lg font-semibold text-gray-700 mb-2">
           ΑΝΑΦΟΡΑ ΕΙΣΑΓΩΓΩΝ ΑΣΘΕΝΩΝ
         </h2>
-        <p className="text-sm text-gray-600">
-          Ημερομηνία: {format(printDate, 'dd/MM/yyyy', { locale: el })}
-        </p>
-        <p className="text-sm text-gray-600">
-          Ώρα εκτύπωσης: {format(new Date(), 'HH:mm', { locale: el })}
-        </p>
+        <div className="flex justify-between text-sm text-gray-600 max-w-md mx-auto">
+          <span>Ημερομηνία: {format(printDate, 'dd/MM/yyyy', { locale: el })}</span>
+          <span>Ώρα εκτύπωσης: {format(new Date(), 'HH:mm', { locale: el })}</span>
+        </div>
       </div>
 
       {/* Summary Statistics */}
-      <div className="mb-6 bg-gray-50 p-4 rounded border">
-        <h3 className="font-semibold text-lg mb-3 text-gray-800">Σύνοψη</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-          <div className="text-center">
-            <div className="font-bold text-lg text-blue-600">{filteredAdmissions.length}</div>
-            <div className="text-gray-600">Συνολικές Εισαγωγές</div>
+      <div className="mb-8 bg-gradient-to-r from-blue-50 to-gray-50 p-6 rounded-lg border">
+        <h3 className="font-bold text-xl mb-4 text-blue-800 border-b border-blue-200 pb-2">
+          ΣΥΝΟΨΗ ΕΙΣΑΓΩΓΩΝ
+        </h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="text-center bg-white p-4 rounded-lg shadow-sm">
+            <div className="text-3xl font-bold text-blue-600 mb-1">{filteredAdmissions.length}</div>
+            <div className="text-sm text-gray-600 font-medium">Συνολικές Εισαγωγές</div>
           </div>
-          <div className="text-center">
-            <div className="font-bold text-lg text-green-600">
+          <div className="text-center bg-white p-4 rounded-lg shadow-sm">
+            <div className="text-3xl font-bold text-green-600 mb-1">
               {filteredAdmissions.filter(a => a.surgery).length}
             </div>
-            <div className="text-gray-600">Χειρουργεία</div>
+            <div className="text-sm text-gray-600 font-medium">Χειρουργεία</div>
           </div>
-          <div className="text-center">
-            <div className="font-bold text-lg text-yellow-600">
+          <div className="text-center bg-white p-4 rounded-lg shadow-sm">
+            <div className="text-3xl font-bold text-orange-600 mb-1">
               {filteredAdmissions.filter(a => a.status === 'pending').length}
             </div>
-            <div className="text-gray-600">Εκκρεμείς</div>
+            <div className="text-sm text-gray-600 font-medium">Εκκρεμείς</div>
           </div>
-          <div className="text-center">
-            <div className="font-bold text-lg text-purple-600">
+          <div className="text-center bg-white p-4 rounded-lg shadow-sm">
+            <div className="text-3xl font-bold text-purple-600 mb-1">
               {filteredAdmissions.filter(a => a.status === 'confirmed').length}
             </div>
-            <div className="text-gray-600">Επιβεβαιωμένες</div>
+            <div className="text-sm text-gray-600 font-medium">Επιβεβαιωμένες</div>
           </div>
         </div>
       </div>
 
       {/* Admissions Table */}
-      <div className="mb-6">
-        <h3 className="font-semibold text-lg mb-3 text-gray-800">Λίστα Εισαγωγών</h3>
+      <div className="mb-8">
+        <h3 className="font-bold text-xl mb-4 text-blue-800 border-b border-blue-200 pb-2">
+          ΑΝΑΛΥΤΙΚΗ ΛΙΣΤΑ ΕΙΣΑΓΩΓΩΝ
+        </h3>
         
         {filteredAdmissions.length === 0 ? (
-          <div className="text-center py-8 text-gray-500 border border-gray-200 rounded">
-            Δεν βρέθηκαν εισαγωγές για την επιλεγμένη ημερομηνία
+          <div className="text-center py-12 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg">
+            <div className="text-gray-500 text-lg mb-2">Δεν βρέθηκαν εισαγωγές</div>
+            <div className="text-gray-400 text-sm">για την ημερομηνία {format(printDate, 'dd/MM/yyyy', { locale: el })}</div>
           </div>
         ) : (
-          <div className="overflow-hidden border border-gray-300 rounded">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-100">
+          <div className="overflow-hidden border-2 border-gray-200 rounded-lg shadow-sm">
+            <table className="w-full text-sm bg-white">
+              <thead className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
                 <tr>
-                  <th className="border-b border-gray-300 p-3 text-left font-semibold">Α/Α</th>
-                  <th className="border-b border-gray-300 p-3 text-left font-semibold">Ασθενής</th>
-                  <th className="border-b border-gray-300 p-3 text-left font-semibold">ΑΜΚΑ</th>
-                  <th className="border-b border-gray-300 p-3 text-left font-semibold">Τύπος</th>
-                  <th className="border-b border-gray-300 p-3 text-left font-semibold">Διάγνωση</th>
-                  <th className="border-b border-gray-300 p-3 text-left font-semibold">Ιατρός</th>
-                  <th className="border-b border-gray-300 p-3 text-center font-semibold">Χειρουργείο</th>
-                  <th className="border-b border-gray-300 p-3 text-center font-semibold">Κατάσταση</th>
+                  <th className="border-b border-blue-500 p-4 text-left font-bold">Α/Α</th>
+                  <th className="border-b border-blue-500 p-4 text-left font-bold">Ασθενής</th>
+                  <th className="border-b border-blue-500 p-4 text-left font-bold">ΑΜΚΑ</th>
+                  <th className="border-b border-blue-500 p-4 text-left font-bold">Τύπος</th>
+                  <th className="border-b border-blue-500 p-4 text-left font-bold">Διάγνωση</th>
+                  <th className="border-b border-blue-500 p-4 text-left font-bold">Ιατρός</th>
+                  <th className="border-b border-blue-500 p-4 text-center font-bold">Χειρουργείο</th>
+                  <th className="border-b border-blue-500 p-4 text-center font-bold">Κατάσταση</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredAdmissions.map((admission, index) => (
-                  <tr key={admission.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}>
-                    <td className="border-b border-gray-200 p-3 font-medium">{index + 1}</td>
-                    <td className="border-b border-gray-200 p-3">{admission.patient.name}</td>
-                    <td className="border-b border-gray-200 p-3">{admission.patient.amka}</td>
-                    <td className="border-b border-gray-200 p-3">
-                      <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                  <tr key={admission.id} className={`${index % 2 === 0 ? 'bg-white' : 'bg-blue-25'} hover:bg-blue-50 transition-colors`}>
+                    <td className="border-b border-gray-200 p-4 font-bold text-blue-600">{index + 1}</td>
+                    <td className="border-b border-gray-200 p-4 font-medium">
+                      {admission.patient.name}
+                    </td>
+                    <td className="border-b border-gray-200 p-4 font-mono text-xs">
+                      {admission.patient.amka}
+                    </td>
+                    <td className="border-b border-gray-200 p-4">
+                      <span className="text-xs bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-medium">
                         {admission.patient.type}
                       </span>
                     </td>
-                    <td className="border-b border-gray-200 p-3">{admission.reason}</td>
-                    <td className="border-b border-gray-200 p-3">{admission.doctor.name}</td>
-                    <td className="border-b border-gray-200 p-3 text-center">
-                      <span className={`text-xs px-2 py-1 rounded font-medium ${
+                    <td className="border-b border-gray-200 p-4 text-sm max-w-xs">
+                      <div className="truncate" title={admission.reason}>
+                        {admission.reason}
+                      </div>
+                    </td>
+                    <td className="border-b border-gray-200 p-4 font-medium">
+                      {admission.doctor.name}
+                    </td>
+                    <td className="border-b border-gray-200 p-4 text-center">
+                      <span className={`text-xs px-3 py-1 rounded-full font-bold ${
                         admission.surgery 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-gray-100 text-gray-600'
+                          ? 'bg-green-100 text-green-800 border border-green-300' 
+                          : 'bg-gray-100 text-gray-600 border border-gray-300'
                       }`}>
                         {admission.surgery ? 'ΝΑΙ' : 'ΟΧΙ'}
                       </span>
                     </td>
-                    <td className="border-b border-gray-200 p-3 text-center">
-                      <span className={`text-xs px-2 py-1 rounded font-medium ${
-                        admission.status === 'confirmed' ? 'bg-blue-100 text-blue-800' :
-                        admission.status === 'approved' ? 'bg-green-100 text-green-800' :
-                        admission.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                        'bg-red-100 text-red-800'
+                    <td className="border-b border-gray-200 p-4 text-center">
+                      <span className={`text-xs px-3 py-1 rounded-full font-bold border ${
+                        admission.status === 'confirmed' ? 'bg-blue-100 text-blue-800 border-blue-300' :
+                        admission.status === 'approved' ? 'bg-green-100 text-green-800 border-green-300' :
+                        admission.status === 'pending' ? 'bg-yellow-100 text-yellow-800 border-yellow-300' :
+                        'bg-red-100 text-red-800 border-red-300'
                       }`}>
                         {admission.status === 'confirmed' ? 'Επιβεβαιωμένη' :
                          admission.status === 'approved' ? 'Εγκεκριμένη' :
@@ -152,9 +185,14 @@ export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPr
       </div>
 
       {/* Footer */}
-      <div className="mt-8 pt-4 border-t border-gray-300 text-xs text-gray-500 text-center">
-        <p>Αυτό το έγγραφο παράχθηκε αυτόματα από το Σύστημα Διαχείρισης Εισαγωγών</p>
-        <p className="mt-1">251 Γενικό Νοσοκομείο Αεροπορίας - {format(new Date(), 'yyyy')}</p>
+      <div className="mt-12 pt-6 border-t-2 border-blue-600 text-center">
+        <div className="text-xs text-gray-500 space-y-1">
+          <p className="font-medium">Αυτό το έγγραφο παράχθηκε αυτόματα από το Σύστημα Διαχείρισης Εισαγωγών</p>
+          <p>251 Γενικό Νοσοκομείο Αεροπορίας - {format(new Date(), 'yyyy')} | Σελίδα 1</p>
+          <p className="text-xs mt-2 text-gray-400">
+            Εκτυπώθηκε στις {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: el })}
+          </p>
+        </div>
       </div>
     </div>
   );

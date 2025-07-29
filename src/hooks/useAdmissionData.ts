@@ -9,7 +9,7 @@ export function useAdmissionData(open: boolean) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (open && diagnoses.length === 0 && clinics.length === 0) {
+    if (open) {
       fetchData();
     }
   }, [open]);
@@ -29,7 +29,6 @@ export function useAdmissionData(open: boolean) {
     try {
       console.log('Fetching all diagnoses...');
       
-      // Fetch all diagnoses without limit to ensure we get the full dataset
       const { data, error } = await supabase
         .from('diagnosis')
         .select('*')
@@ -40,12 +39,10 @@ export function useAdmissionData(open: boolean) {
         throw error;
       }
       
-      console.log('Successfully fetched diagnoses count:', data?.length || 0);
-      console.log('Sample diagnoses:', data?.slice(0, 5).map(d => d.diagnosis_name));
-      
+      console.log('Successfully fetched diagnoses:', data?.length || 0);
       setDiagnoses(data || []);
     } catch (error) {
-      console.error('Error fetching diagnoses:', error);
+      console.error('Error in fetchDiagnoses:', error);
       setDiagnoses([]);
     }
   };
@@ -63,10 +60,10 @@ export function useAdmissionData(open: boolean) {
         throw error;
       }
       
-      console.log('Successfully fetched clinics count:', data?.length || 0);
+      console.log('Successfully fetched clinics:', data?.length || 0);
       setClinics(data || []);
     } catch (error) {
-      console.error('Error fetching clinics:', error);
+      console.error('Error in fetchClinics:', error);
       setClinics([]);
     }
   };
