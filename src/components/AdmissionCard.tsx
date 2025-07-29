@@ -21,6 +21,7 @@ interface AdmissionCardProps {
 export function AdmissionCard({ admission, currentUser, onUpdateAdmission, readonly = false }: AdmissionCardProps) {
   const [comment, setComment] = useState('');
   const [surgeryEnabled, setSurgeryEnabled] = useState(admission.surgery || false);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const getStatusBadge = (status: Admission['status']) => {
     const variants = {
@@ -55,7 +56,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
   };
 
   const canConfirm = () => {
-    if (readonly) return false;
+    if (readonly || isUpdating) return false;
     
     console.log('Checking confirmation eligibility:', {
       status: admission.status,
@@ -105,19 +106,28 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
     }
   };
 
-  const handleFinalConfirmation = () => {
+  const handleFinalConfirmation = async () => {
     console.log('Final confirmation clicked', {
       surgeryEnabled,
       admissionId: admission.id
     });
     
-    const updates: Partial<Admission> = {
-      status: 'confirmed',
-      surgery: surgeryEnabled
-    };
+    setIsUpdating(true);
     
-    console.log('Sending updates:', updates);
-    onUpdateAdmission(admission.id, updates);
+    try {
+      const updates: Partial<Admission> = {
+        status: 'confirmed',
+        surgery: surgeryEnabled
+      };
+      
+      console.log('Sending updates:', updates);
+      await onUpdateAdmission(admission.id, updates);
+      console.log('Admission confirmed successfully');
+    } catch (error) {
+      console.error('Error confirming admission:', error);
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const handleSurgeryToggle = (enabled: boolean) => {
@@ -271,9 +281,10 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
               onClick={handleFinalConfirmation}
               className="w-full bg-green-600 hover:bg-green-700"
               size="sm"
+              disabled={isUpdating}
             >
               <CheckCircle className="h-4 w-4 mr-2" />
-              Οριστικοποίηση Εισαγωγής
+              {isUpdating ? 'Οριστικοποίηση...' : 'Οριστικοποίηση Εισαγωγής'}
             </Button>
           </div>
         </CardFooter>

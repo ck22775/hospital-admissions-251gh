@@ -34,13 +34,20 @@ export function DatePicker({
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
     console.log('Date selected:', selectedDate);
-    onDateChange?.(selectedDate);
-    setOpen(false);
+    if (selectedDate) {
+      onDateChange?.(selectedDate);
+      setOpen(false);
+    }
+  };
+
+  const handleOpenChange = (newOpen: boolean) => {
+    console.log('Popover open state changing:', newOpen);
+    setOpen(newOpen);
   };
 
   return (
     <div className="w-full">
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <Button
             variant={"outline"}
@@ -50,19 +57,25 @@ export function DatePicker({
               className
             )}
             disabled={disabled}
+            onClick={() => !disabled && setOpen(!open)}
           >
             <CalendarIcon className="mr-2 h-4 w-4" />
             {date ? format(date, "dd/MM/yyyy", { locale: el }) : <span>{placeholder}</span>}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0 bg-white z-[9999]" align="start">
+        <PopoverContent 
+          className="w-auto p-0 bg-white border shadow-lg z-[99999]" 
+          align="start"
+          side="bottom"
+          sideOffset={4}
+        >
           <Calendar
             mode="single"
             selected={date}
             onSelect={handleDateSelect}
             initialFocus
             locale={el}
-            className="bg-white"
+            className="bg-white border-0 shadow-none"
           />
         </PopoverContent>
       </Popover>
