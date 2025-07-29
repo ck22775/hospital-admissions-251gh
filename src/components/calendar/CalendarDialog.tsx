@@ -1,13 +1,13 @@
 
-import { SimpleCalendarDialog } from './SimpleCalendarDialog';
+import { DateFilterDialog } from './DateFilterDialog';
 
 interface CalendarDialogProps {
   open: boolean;
   onClose: () => void;
-  admissions: any[];
-  onViewDate: (date: Date) => void;
+  onDateSelect: (date: Date | null) => void;
+  currentDate: Date | null;
 }
 
 export function CalendarDialog(props: CalendarDialogProps) {
-  return <SimpleCalendarDialog {...props} />;
+  return <DateFilterDialog {...props} />;
 }

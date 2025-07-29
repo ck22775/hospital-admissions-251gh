@@ -25,6 +25,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const [showPrintReport, setShowPrintReport] = useState(false);
   const [selectedPrintDate, setSelectedPrintDate] = useState<Date>(new Date());
   const [calendarAdmissions, setCalendarAdmissions] = useState<Admission[]>([]);
+  const [filteredDate, setFilteredDate] = useState<Date | null>(null);
 
   if (!user) return null;
 
@@ -63,6 +64,16 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     clinic: 'axeir'
   };
 
+  // Apply date filtering to the admissions
+  const getDateFilteredAdmissions = (admissions: Admission[]) => {
+    if (!filteredDate) return admissions;
+    
+    return admissions.filter(admission => {
+      const admissionDate = new Date(admission.admissionDate);
+      return admissionDate.toDateString() === filteredDate.toDateString();
+    });
+  };
+
   // Filter admissions based on user role and hierarchy
   const getFilteredAdmissions = (status: string) => {
     let filtered = admissions.filter(admission => admission.status === status);
@@ -70,18 +81,15 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.doctorId === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
-      // Show admissions from doctors in their clinic - for approved/confirmed, show all from clinic
-      if (status === 'approved' || status === 'confirmed') {
-        filtered = filtered.filter(admission => 
-          admission.doctor.clinic === currentUser.clinic && 
-          admission.doctor.department === currentUser.department
-        );
-      }
+      // Show admissions from doctors in their clinic - for all statuses including confirmed
+      filtered = filtered.filter(admission => 
+        admission.doctor?.clinic === currentUser.clinic
+      );
     } else if (currentUser.role === 'department_director') {
-      // Show admissions from all clinics in their department - for approved/confirmed, show all from department
-      if (status === 'approved' || status === 'confirmed') {
-        filtered = filtered.filter(admission => admission.doctor.department === currentUser.department);
-      }
+      // Show admissions from all clinics in their department - for all statuses including confirmed
+      filtered = filtered.filter(admission => 
+        admission.doctor?.department === currentUser.department
+      );
     }
     // Hospital director sees all admissions
     
@@ -103,10 +111,10 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     return currentUser.role === 'receptionist' ? [] : getFilteredAdmissions(status);
   };
 
-  const displayPendingAdmissions = currentUser.role === 'receptionist' ? [] : pendingAdmissions;
-  const displayApprovedAdmissions = currentUser.role === 'receptionist' ? [] : approvedAdmissions;
-  const displayRejectedAdmissions = currentUser.role === 'receptionist' ? [] : rejectedAdmissions;
-  const displayConfirmedAdmissions = currentUser.role === 'receptionist' ? getReceptionistAdmissions('confirmed') : confirmedAdmissions;
+  const displayPendingAdmissions = getDateFilteredAdmissions(currentUser.role === 'receptionist' ? [] : pendingAdmissions);
+  const displayApprovedAdmissions = getDateFilteredAdmissions(currentUser.role === 'receptionist' ? [] : approvedAdmissions);
+  const displayRejectedAdmissions = getDateFilteredAdmissions(currentUser.role === 'receptionist' ? [] : rejectedAdmissions);
+  const displayConfirmedAdmissions = getDateFilteredAdmissions(currentUser.role === 'receptionist' ? getReceptionistAdmissions('confirmed') : confirmedAdmissions);
 
   const handleCalendarView = (date: Date, admissionsToShow: Admission[]) => {
     setSelectedPrintDate(date);
@@ -119,9 +127,13 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     setShowPrintReport(true);
   };
 
-  const openCalendar = (admissionsToShow: Admission[]) => {
-    setCalendarAdmissions(admissionsToShow);
+  const openCalendar = () => {
     setShowCalendar(true);
+  };
+
+  const handleDateFilter = (date: Date | null) => {
+    setFilteredDate(date);
+    setShowCalendar(false);
   };
 
   return (
@@ -243,19 +255,34 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
 
             {showConfirmedTab && (
               <TabsContent value="confirmed" className="space-y-4">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-semibold">Επιβεβαιωμένες Εισαγωγές</h3>
-                  <div className="flex space-x-2">
-                    <Button variant="outline" size="sm" onClick={() => openCalendar(displayConfirmedAdmissions)}>
-                      <Calendar className="h-4 w-4 mr-2" />
-                      Ημερολόγιο
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handlePrintReport(displayConfirmedAdmissions)}>
-                      <Printer className="h-4 w-4 mr-2" />
-                      Εκτύπωση
-                    </Button>
-                  </div>
-                </div>
+                 <div className="flex justify-between items-center mb-4">
+                   <div>
+                     <h3 className="text-lg font-semibold">Επιβεβαιωμένες Εισαγωγές</h3>
+                     {filteredDate && (
+                       <p className="text-sm text-gray-600 mt-1">
+                         Φιλτραρισμένες για: {filteredDate.toLocaleDateString('el-GR')}
+                         <Button 
+                           variant="ghost" 
+                           size="sm" 
+                           onClick={() => setFilteredDate(null)}
+                           className="ml-2 text-xs"
+                         >
+                           Καθαρισμός φίλτρου
+                         </Button>
+                       </p>
+                     )}
+                   </div>
+                   <div className="flex space-x-2">
+                     <Button variant="outline" size="sm" onClick={openCalendar}>
+                       <Calendar className="h-4 w-4 mr-2" />
+                       {filteredDate ? 'Αλλαγή Ημερομηνίας' : 'Φίλτρο Ημερομηνίας'}
+                     </Button>
+                     <Button variant="outline" size="sm" onClick={() => handlePrintReport(displayConfirmedAdmissions)}>
+                       <Printer className="h-4 w-4 mr-2" />
+                       Εκτύπωση
+                     </Button>
+                   </div>
+                 </div>
                 {displayConfirmedAdmissions.length === 0 ? (
                   <Card>
                     <CardContent className="flex items-center justify-center py-8">
@@ -290,14 +317,14 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
         />
       )}
 
-      {showCalendar && (
-        <CalendarDialog
-          open={showCalendar}
-          onClose={() => setShowCalendar(false)}
-          admissions={calendarAdmissions}
-          onViewDate={(date) => handleCalendarView(date, calendarAdmissions)}
-        />
-      )}
+       {showCalendar && (
+         <CalendarDialog
+           open={showCalendar}
+           onClose={() => setShowCalendar(false)}
+           onDateSelect={handleDateFilter}
+           currentDate={filteredDate}
+         />
+       )}
 
       {showPrintReport && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
