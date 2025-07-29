@@ -119,24 +119,34 @@ export function useAdmissions() {
 
   const updateAdmission = async (admissionId: string, updates: Partial<Admission>) => {
     try {
+      console.log('updateAdmission called with:', { admissionId, updates });
+      
       const updateData: any = {};
       
       if (updates.status) updateData.status = updates.status;
       if (updates.approval_stage) updateData.approval_stage = updates.approval_stage;
       if (updates.surgery !== undefined) updateData.doctor_final_confirmation = updates.surgery;
       
-      const { error } = await supabase
+      console.log('Sending to Supabase:', updateData);
+      
+      const { data, error } = await supabase
         .from('admissions')
         .update(updateData)
-        .eq('id', admissionId);
+        .eq('id', admissionId)
+        .select()
+        .single();
 
       if (error) {
-        console.error('Error updating admission:', error);
+        console.error('Supabase error updating admission:', error);
         throw error;
       }
 
+      console.log('Supabase update successful:', data);
+
       // Refresh admissions list
       await fetchAdmissions();
+      
+      return data;
     } catch (error) {
       console.error('Error updating admission:', error);
       throw error;

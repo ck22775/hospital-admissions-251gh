@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { format } from 'date-fns';
 import { el } from 'date-fns/locale';
@@ -80,7 +79,7 @@ export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPr
         <h3 className="text-base font-semibold text-gray-800 mb-3 border-b border-gray-300 pb-1">
           ΣΥΝΟΠΤΙΚΑ ΣΤΟΙΧΕΙΑ
         </h3>
-        <div className="grid grid-cols-3 gap-3 text-center">
+        <div className="grid grid-cols-2 gap-3 text-center">
           <div className="bg-white p-3 rounded border">
             <div className="text-2xl font-bold text-blue-600 mb-1">{confirmedAdmissions.length}</div>
             <div className="text-xs text-gray-600 font-medium">ΕΠΙΒΕΒΑΙΩΜΕΝΕΣ ΕΙΣΑΓΩΓΕΣ</div>
@@ -88,10 +87,6 @@ export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPr
           <div className="bg-white p-3 rounded border">
             <div className="text-2xl font-bold text-red-600 mb-1">{surgeries.length}</div>
             <div className="text-xs text-gray-600 font-medium">ΧΕΙΡΟΥΡΓΕΙΑ</div>
-          </div>
-          <div className="bg-white p-3 rounded border">
-            <div className="text-2xl font-bold text-green-600 mb-1">{confirmedAdmissions.length - surgeries.length}</div>
-            <div className="text-xs text-gray-600 font-medium">ΣΥΝΤΗΡΗΤΙΚΗ ΘΕΡΑΠΕΙΑ</div>
           </div>
         </div>
       </section>

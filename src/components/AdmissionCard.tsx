@@ -116,13 +116,16 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
     
     try {
       const updates: Partial<Admission> = {
-        status: 'confirmed',
+        status: 'confirmed' as const,
         surgery: surgeryEnabled
       };
       
       console.log('Sending updates:', updates);
+      
+      // Call the update function and wait for it to complete
       await onUpdateAdmission(admission.id, updates);
       console.log('Admission confirmed successfully');
+      
     } catch (error) {
       console.error('Error confirming admission:', error);
     } finally {
