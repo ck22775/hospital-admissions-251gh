@@ -185,7 +185,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                           key={admission.id} 
                           admission={admission} 
                           currentUser={currentUser}
-                          onUpdate={onUpdateAdmission}
+                          onUpdateAdmission={onUpdateAdmission}
                         />
                       ))}
                     </div>
@@ -219,7 +219,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                           key={admission.id} 
                           admission={admission} 
                           currentUser={currentUser}
-                          onUpdate={onUpdateAdmission}
+                          onUpdateAdmission={onUpdateAdmission}
                         />
                       ))}
                     </div>
@@ -253,7 +253,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                           key={admission.id} 
                           admission={admission} 
                           currentUser={currentUser}
-                          onUpdate={onUpdateAdmission}
+                          onUpdateAdmission={onUpdateAdmission}
                         />
                       ))}
                     </div>
@@ -290,7 +290,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                         key={admission.id} 
                         admission={admission} 
                         currentUser={currentUser}
-                        onUpdate={onUpdateAdmission}
+                        onUpdateAdmission={onUpdateAdmission}
                         readonly={currentUser.role === 'receptionist'}
                       />
                     ))}
