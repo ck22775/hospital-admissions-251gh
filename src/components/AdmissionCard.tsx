@@ -290,7 +290,6 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               {isUpdating ? 'Οριστικοποίηση...' : 'Οριστικοποίηση Εισαγωγής'}
-              Confirm
             </Button>
           </div>
         </CardFooter>
