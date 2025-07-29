@@ -51,6 +51,7 @@ export function useAdmissions() {
         status: record.status as Admission['status'],
         approval_stage: record.approval_stage,
         surgery: record.doctor_final_confirmation || false,
+        created_by: record.created_by, // Add this mapping
         workflow: [],
         createdAt: new Date(record.created_at || ''),
         updatedAt: new Date(record.created_at || '')

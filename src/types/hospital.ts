@@ -29,6 +29,7 @@ export interface Admission {
   status: 'pending' | 'approved' | 'rejected' | 'confirmed';
   approval_stage?: string; // Add this field to track approval stages
   surgery: boolean;
+  created_by: string; // Add this missing property
   createdAt: Date;
   updatedAt: Date;
   workflow: WorkflowStep[];
