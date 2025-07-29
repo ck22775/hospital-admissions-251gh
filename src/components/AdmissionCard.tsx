@@ -287,6 +287,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
               className="w-full bg-green-600 hover:bg-green-700"
               size="sm"
               disabled={isUpdating}
+              Confirm
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               {isUpdating ? 'Οριστικοποίηση...' : 'Οριστικοποίηση Εισαγωγής'}
