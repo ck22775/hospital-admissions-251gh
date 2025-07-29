@@ -112,18 +112,18 @@ export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPr
                 {confirmedAdmissions.map((admission, index) => (
                   <tr key={admission.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                     <td className="px-3 py-2 font-bold text-blue-700 border-b">{index + 1}</td>
-                    <td className="px-3 py-2 font-medium border-b">{admission.patient.name}</td>
-                    <td className="px-3 py-2 font-mono border-b">{admission.patient.amka}</td>
-                    <td className="px-3 py-2 border-b">{admission.patient.type}</td>
-                    <td className="px-3 py-2 border-b">{admission.reason}</td>
-                    <td className="px-3 py-2 text-center border-b">
-                      <span className={`inline-block px-2 py-1 rounded text-white text-xs font-bold ${
-                        admission.surgery ? 'bg-red-500' : 'bg-green-500'
-                      }`}>
-                        {admission.surgery ? 'ΝΑΙ' : 'ΟΧΙ'}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 font-medium border-b">{admission.doctor.name}</td>
+                     <td className="px-3 py-2 font-medium border-b">{admission.patient?.name || 'Άγνωστος'}</td>
+                     <td className="px-3 py-2 font-mono border-b">{admission.patient?.amka || 'N/A'}</td>
+                     <td className="px-3 py-2 border-b">{admission.patient?.type || 'N/A'}</td>
+                     <td className="px-3 py-2 border-b">{admission.reason || 'N/A'}</td>
+                     <td className="px-3 py-2 text-center border-b">
+                       <span className={`inline-block px-2 py-1 rounded text-white text-xs font-bold ${
+                         admission.surgery ? 'bg-red-500' : 'bg-green-500'
+                       }`}>
+                         {admission.surgery ? 'ΝΑΙ' : 'ΟΧΙ'}
+                       </span>
+                     </td>
+                     <td className="px-3 py-2 font-medium border-b">{admission.doctor?.name || 'Άγνωστος'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -162,9 +162,9 @@ export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPr
                 {surgeries.map((surgery, index) => (
                   <tr key={surgery.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                     <td className="px-3 py-2 font-bold text-red-700 border-b">{index + 1}</td>
-                    <td className="px-3 py-2 font-medium border-b">{surgery.patient.name}</td>
-                    <td className="px-3 py-2 border-b">{surgery.reason}</td>
-                    <td className="px-3 py-2 font-medium border-b">{surgery.doctor.name}</td>
+                     <td className="px-3 py-2 font-medium border-b">{surgery.patient?.name || 'Άγνωστος'}</td>
+                     <td className="px-3 py-2 border-b">{surgery.reason || 'N/A'}</td>
+                     <td className="px-3 py-2 font-medium border-b">{surgery.doctor?.name || 'Άγνωστος'}</td>
                   </tr>
                 ))}
               </tbody>

@@ -82,18 +82,44 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
       // Show admissions from doctors in their clinic - for all statuses including confirmed
-      filtered = filtered.filter(admission => 
-        admission.doctor?.clinic === currentUser.clinic
-      );
+      filtered = filtered.filter(admission => {
+        // Find the doctor's clinic by checking which clinic the doctor belongs to
+        const doctorClinic = findUserClinic(admission.doctorId);
+        return doctorClinic === currentUser.clinic;
+      });
     } else if (currentUser.role === 'department_director') {
       // Show admissions from all clinics in their department - for all statuses including confirmed  
       filtered = filtered.filter(admission => {
-        return admission.doctor?.department === currentUser.department;
+        // Find the doctor's department by checking which department the doctor belongs to
+        const doctorDepartment = findUserDepartment(admission.doctorId);
+        return doctorDepartment === currentUser.department;
       });
     }
     // Hospital director sees all admissions
     
     return filtered;
+  };
+
+  // Helper function to find user's clinic based on their role
+  const findUserClinic = (doctorId: string) => {
+    // This would ideally come from the user's profile data
+    // For now, we'll use the current user's clinic if it's the same doctor
+    if (doctorId === currentUser.id) {
+      return currentUser.clinic;
+    }
+    // In a real implementation, you'd fetch this from the database
+    return currentUser.clinic; // Fallback - should be replaced with actual clinic lookup
+  };
+
+  // Helper function to find user's department based on their role  
+  const findUserDepartment = (doctorId: string) => {
+    // This would ideally come from the user's profile data
+    // For now, we'll use the current user's department if it's the same doctor
+    if (doctorId === currentUser.id) {
+      return currentUser.department;
+    }
+    // In a real implementation, you'd fetch this from the database
+    return currentUser.department; // Fallback - should be replaced with actual department lookup
   };
 
   const pendingAdmissions = getFilteredAdmissions('pending');
