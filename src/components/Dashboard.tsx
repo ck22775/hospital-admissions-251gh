@@ -79,17 +79,17 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     let filtered = admissions.filter(admission => admission.status === status);
     
     if (currentUser.role === 'doctor') {
-      filtered = filtered.filter(admission => admission.doctorId === currentUser.id);
+      filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
       // Show admissions from doctors in their clinic - for all statuses including confirmed
       filtered = filtered.filter(admission => 
         admission.doctor?.clinic === currentUser.clinic
       );
     } else if (currentUser.role === 'department_director') {
-      // Show admissions from all clinics in their department - for all statuses including confirmed
-      filtered = filtered.filter(admission => 
-        admission.doctor?.department === currentUser.department
-      );
+      // Show admissions from all clinics in their department - for all statuses including confirmed  
+      filtered = filtered.filter(admission => {
+        return admission.doctor?.department === currentUser.department;
+      });
     }
     // Hospital director sees all admissions
     
