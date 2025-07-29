@@ -11,12 +11,8 @@ interface AdmissionsPrintReportProps {
 export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPrintReportProps) {
   const printDate = selectedDate || new Date();
   
-  // Only show confirmed admissions
-  const confirmedAdmissions = admissions.filter(admission => {
-    const admissionDate = new Date(admission.admissionDate);
-    return format(admissionDate, 'yyyy-MM-dd') === format(printDate, 'yyyy-MM-dd') && 
-           admission.status === 'confirmed';
-  });
+  // Only show confirmed admissions (admissions are already filtered by date in Dashboard)
+  const confirmedAdmissions = admissions.filter(admission => admission.status === 'confirmed');
 
   const surgeries = confirmedAdmissions.filter(a => a.surgery);
 

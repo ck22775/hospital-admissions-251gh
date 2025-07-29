@@ -149,7 +149,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
       case 'pending_hospital_director':
         return 'Εκκρεμεί έγκριση από Διευθυντή Νοσοκομείου';
       case 'approved':
-        return 'Εγκεκριμένη - Αναμένεται οριστικοποίηση από θεράποντα ιατρό';
+        return '';
       case 'rejected':
         return 'Απορριφθείσα';
       default:
