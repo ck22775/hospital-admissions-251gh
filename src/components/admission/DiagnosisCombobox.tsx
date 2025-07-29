@@ -19,12 +19,17 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredDiagnoses = useMemo(() => {
+    if (!Array.isArray(diagnoses)) {
+      console.warn('Diagnoses is not an array:', diagnoses);
+      return [];
+    }
+
     if (!searchTerm.trim()) {
       return diagnoses.slice(0, 100);
     }
     
     const filtered = diagnoses.filter(diagnosis =>
-      diagnosis.diagnosis_name.toLowerCase().includes(searchTerm.toLowerCase())
+      diagnosis.diagnosis_name?.toLowerCase().includes(searchTerm.toLowerCase())
     );
     
     console.log(`Search "${searchTerm}" found ${filtered.length} results`);
@@ -40,8 +45,10 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
   };
 
   useEffect(() => {
-    console.log('DiagnosisCombobox - Total diagnoses available:', diagnoses.length);
-    console.log('Sample diagnoses:', diagnoses.slice(0, 3).map(d => d.diagnosis_name));
+    console.log('DiagnosisCombobox - Total diagnoses available:', diagnoses?.length || 0);
+    if (diagnoses?.length > 0) {
+      console.log('Sample diagnoses:', diagnoses.slice(0, 3).map(d => d.diagnosis_name));
+    }
   }, [diagnoses]);
 
   return (
@@ -61,7 +68,7 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0 z-50 bg-white" style={{ width: 'var(--radix-popover-trigger-width)' }}>
+        <PopoverContent className="w-full p-0 z-[9999] bg-white" style={{ width: 'var(--radix-popover-trigger-width)' }}>
           <Command shouldFilter={false} className="bg-white">
             <CommandInput
               placeholder="Πληκτρολογήστε για αναζήτηση..."
@@ -77,7 +84,7 @@ export function DiagnosisCombobox({ diagnoses, value, onChange }: DiagnosisCombo
                 }
               </CommandEmpty>
               <CommandGroup className="bg-white">
-                {!searchTerm && (
+                {!searchTerm && diagnoses.length > 0 && (
                   <div className="px-2 py-1 text-xs text-muted-foreground border-b bg-gray-50">
                     Εμφάνιση πρώτων 100 διαγνώσεων. Πληκτρολογήστε για αναζήτηση.
                   </div>

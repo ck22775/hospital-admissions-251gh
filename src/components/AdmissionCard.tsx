@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -62,14 +61,14 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
       status: admission.status,
       approvalStage: admission.approval_stage,
       currentUserRole: currentUser.role,
-      doctorId: admission.doctorId,
+      createdBy: admission.created_by,
       currentUserId: currentUser.id
     });
     
     return admission.status === 'approved' && 
            admission.approval_stage === 'approved' &&
            currentUser.role === 'doctor' && 
-           admission.doctorId === currentUser.id;
+           admission.created_by === currentUser.id;
   };
 
   const getNextApprovalStage = (currentStage: string) => {
@@ -213,7 +212,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
         </div>
 
         {/* Surgery Toggle - Always visible for doctors, but disabled in readonly mode */}
-        {(currentUser.role === 'doctor' && admission.doctorId === currentUser.id) && (
+        {(currentUser.role === 'doctor' && admission.created_by === currentUser.id) && (
           <div className="flex items-center space-x-2 p-3 bg-blue-50 rounded-lg">
             <Switch
               id={`surgery-${admission.id}`}

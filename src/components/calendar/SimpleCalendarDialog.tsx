@@ -44,7 +44,7 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] pointer-events-auto bg-white">
+      <DialogContent className="sm:max-w-[600px] bg-white">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5" />
@@ -52,14 +52,14 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
           </DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-6 pointer-events-auto">
+        <div className="space-y-6">
           {/* View Mode Toggle */}
           <div className="flex items-center justify-center space-x-2">
             <Button
               variant={viewMode === 'picker' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setViewMode('picker')}
-              className="flex items-center gap-2 pointer-events-auto"
+              className="flex items-center gap-2"
             >
               <CalendarDays className="h-4 w-4" />
               Επιλογή Ημερομηνίας
@@ -68,7 +68,7 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
               variant={viewMode === 'calendar' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setViewMode('calendar')}
-              className="flex items-center gap-2 pointer-events-auto"
+              className="flex items-center gap-2"
             >
               <Calendar className="h-4 w-4" />
               Ημερολόγιο
@@ -76,26 +76,26 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
           </div>
 
           {/* Date Selection */}
-          <div className="pointer-events-auto">
+          <div>
             <label className="text-sm font-medium text-gray-700 mb-2 block">
               Επιλέξτε ημερομηνία:
             </label>
-            <div className="border rounded-lg p-3 bg-white pointer-events-auto">
+            <div className="border rounded-lg p-3 bg-white">
               {viewMode === 'picker' ? (
                 <DatePicker
                   date={selectedDate}
                   onDateChange={handleDateSelect}
                   placeholder="Επιλέξτε ημερομηνία"
-                  className="w-full pointer-events-auto"
+                  className="w-full"
                 />
               ) : (
-                <div className="flex justify-center pointer-events-auto">
+                <div className="flex justify-center">
                   <CalendarComponent
                     mode="single"
                     selected={selectedDate}
                     onSelect={handleDateSelect}
                     locale={el}
-                    className="p-3 pointer-events-auto bg-white"
+                    className="p-3 bg-white"
                   />
                 </div>
               )}
@@ -130,10 +130,10 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
 
           {/* Action Buttons */}
           <div className="flex justify-end space-x-2">
-            <Button variant="outline" onClick={onClose} className="pointer-events-auto">
+            <Button variant="outline" onClick={onClose}>
               Ακύρωση
             </Button>
-            <Button onClick={handleViewDate} className="flex items-center gap-2 pointer-events-auto">
+            <Button onClick={handleViewDate} className="flex items-center gap-2">
               <Eye className="h-4 w-4" />
               Προβολή Εισαγωγών
             </Button>

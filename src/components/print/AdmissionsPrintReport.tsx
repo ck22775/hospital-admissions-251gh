@@ -11,9 +11,14 @@ interface AdmissionsPrintReportProps {
 
 export function AdmissionsPrintReport({ admissions, selectedDate }: AdmissionsPrintReportProps) {
   const printDate = selectedDate || new Date();
-  const filteredAdmissions = admissions.filter(admission => 
-    format(new Date(admission.admissionDate), 'yyyy-MM-dd') === format(printDate, 'yyyy-MM-dd')
-  );
+  const filteredAdmissions = admissions.filter(admission => {
+    const admissionDate = new Date(admission.admissionDate);
+    return format(admissionDate, 'yyyy-MM-dd') === format(printDate, 'yyyy-MM-dd');
+  });
+
+  console.log('Print Report - Total admissions:', admissions.length);
+  console.log('Print Report - Filtered admissions for date:', filteredAdmissions.length);
+  console.log('Print Report - Date filter:', format(printDate, 'yyyy-MM-dd'));
 
   return (
     <div className="print-report bg-white text-black min-h-screen">
