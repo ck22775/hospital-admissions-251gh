@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,9 +16,10 @@ interface AdmissionCardProps {
   admission: Admission;
   currentUser: any;
   onUpdateAdmission: (admissionId: string, updates: Partial<Admission>) => void;
+  readonly?: boolean;
 }
 
-export function AdmissionCard({ admission, currentUser, onUpdateAdmission }: AdmissionCardProps) {
+export function AdmissionCard({ admission, currentUser, onUpdateAdmission, readonly = false }: AdmissionCardProps) {
   const [comment, setComment] = useState('');
   const [surgeryEnabled, setSurgeryEnabled] = useState(admission.surgery || false);
 
@@ -39,7 +41,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission }: Adm
   };
 
   const canApprove = () => {
-    if (admission.status !== 'pending') return false;
+    if (admission.status !== 'pending' || readonly) return false;
     
     switch (admission.approval_stage) {
       case 'pending_clinic_director':
@@ -54,6 +56,8 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission }: Adm
   };
 
   const canConfirm = () => {
+    if (readonly) return false;
+    
     console.log('Checking confirmation eligibility:', {
       status: admission.status,
       currentUserRole: currentUser.role,
@@ -92,6 +96,8 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission }: Adm
   };
 
   const handleSurgeryToggle = (enabled: boolean) => {
+    if (readonly) return;
+    
     setSurgeryEnabled(enabled);
     // Also update the admission immediately
     onUpdateAdmission(admission.id, { surgery: enabled });
@@ -181,13 +187,14 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission }: Adm
           </p>
         </div>
 
-        {/* Surgery Toggle - Always visible for doctors */}
+        {/* Surgery Toggle - Always visible for doctors, but disabled in readonly mode */}
         {(currentUser.role === 'doctor' && admission.doctorId === currentUser.id) && (
           <div className="flex items-center space-x-2 p-3 bg-blue-50 rounded-lg">
             <Switch
               id={`surgery-${admission.id}`}
               checked={surgeryEnabled}
               onCheckedChange={handleSurgeryToggle}
+              disabled={readonly}
             />
             <Label htmlFor={`surgery-${admission.id}`} className="text-sm font-medium">
               Χειρουργείο
