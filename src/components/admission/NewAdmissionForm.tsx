@@ -104,7 +104,8 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
       admissionDate: formData.admissionDate,
       reason: selectedDiagnosis ? selectedDiagnosis.diagnosis_name : '',
       status: (patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' ? 'pending' : 'approved') as Admission['status'],
-      surgery: surgery, // Include surgery setting
+      surgery: surgery,
+      created_by: currentUser.id, // Add missing created_by property
       workflow: [initialWorkflowStep]
     };
 
