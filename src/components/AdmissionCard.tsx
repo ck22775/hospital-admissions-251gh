@@ -73,14 +73,38 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
            admission.doctorId === currentUser.id;
   };
 
+  const getNextApprovalStage = (currentStage: string) => {
+    switch (currentStage) {
+      case 'pending_clinic_director':
+        return 'pending_department_director';
+      case 'pending_department_director':
+        return 'pending_hospital_director';
+      case 'pending_hospital_director':
+        return 'approved';
+      default:
+        return 'approved';
+    }
+  };
+
   const handleApproval = (approved: boolean) => {
-    const updates: Partial<Admission> = {
-      status: approved ? 'approved' : 'rejected',
-      approval_stage: approved ? 'approved' : 'rejected'
-    };
-    
-    console.log('Updating admission with:', updates);
-    onUpdateAdmission(admission.id, updates);
+    if (approved) {
+      const nextStage = getNextApprovalStage(admission.approval_stage || 'pending_clinic_director');
+      const updates: Partial<Admission> = {
+        status: nextStage === 'approved' ? 'approved' : 'pending',
+        approval_stage: nextStage
+      };
+      
+      console.log('Updating admission with:', updates);
+      onUpdateAdmission(admission.id, updates);
+    } else {
+      const updates: Partial<Admission> = {
+        status: 'rejected',
+        approval_stage: 'rejected'
+      };
+      
+      console.log('Rejecting admission with:', updates);
+      onUpdateAdmission(admission.id, updates);
+    }
   };
 
   const handleFinalConfirmation = () => {
