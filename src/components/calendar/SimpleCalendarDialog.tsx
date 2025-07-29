@@ -2,10 +2,11 @@
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Calendar, Eye } from 'lucide-react';
+import { Calendar, Eye, CalendarDays } from 'lucide-react';
 import { Admission } from '@/types/hospital';
 import { format } from 'date-fns';
 import { el } from 'date-fns/locale';
+import { DatePicker } from '@/components/ui/date-picker';
 
 interface SimpleCalendarDialogProps {
   open: boolean;
@@ -16,6 +17,7 @@ interface SimpleCalendarDialogProps {
 
 export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: SimpleCalendarDialogProps) {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [viewMode, setViewMode] = useState<'picker' | 'calendar'>('picker');
 
   const getAdmissionsForDate = (date: Date) => {
     return admissions.filter(admission => {
@@ -33,7 +35,7 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5" />
@@ -42,18 +44,51 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
         </DialogHeader>
         
         <div className="space-y-6">
+          {/* View Mode Toggle */}
+          <div className="flex items-center justify-center space-x-2">
+            <Button
+              variant={viewMode === 'picker' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('picker')}
+              className="flex items-center gap-2"
+            >
+              <CalendarDays className="h-4 w-4" />
+              Επιλογή Ημερομηνίας
+            </Button>
+            <Button
+              variant={viewMode === 'calendar' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('calendar')}
+              className="flex items-center gap-2"
+            >
+              <Calendar className="h-4 w-4" />
+              Ημερολόγιο
+            </Button>
+          </div>
+
+          {/* Date Selection */}
           <div>
             <label className="text-sm font-medium text-gray-700 mb-2 block">
               Επιλέξτε ημερομηνία:
             </label>
             <div className="border rounded-lg p-3">
-              <SimpleDatePicker
-                selectedDate={selectedDate}
-                onDateChange={setSelectedDate}
-              />
+              {viewMode === 'picker' ? (
+                <DatePicker
+                  date={selectedDate}
+                  onDateChange={(date) => date && setSelectedDate(date)}
+                  placeholder="Επιλέξτε ημερομηνία"
+                  className="w-full"
+                />
+              ) : (
+                <SimpleDatePicker
+                  selectedDate={selectedDate}
+                  onDateChange={setSelectedDate}
+                />
+              )}
             </div>
           </div>
 
+          {/* Admissions Summary */}
           <div className="bg-gray-50 p-4 rounded-lg">
             <h4 className="font-medium text-gray-800 mb-2">
               Εισαγωγές για {format(selectedDate, 'dd/MM/yyyy', { locale: el })}:
@@ -79,6 +114,7 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
             )}
           </div>
 
+          {/* Action Buttons */}
           <div className="flex justify-end space-x-2">
             <Button variant="outline" onClick={onClose}>
               Ακύρωση

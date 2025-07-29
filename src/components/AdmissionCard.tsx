@@ -57,8 +57,8 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   };
 
   const canEditSurgery = () => {
-    // Surgery can be edited while admission is pending (by creator) or during confirmation
-    return (currentUser.id === admission.doctorId && admission.status === 'pending') || canConfirm();
+    // Surgery can be edited by the creator during pending or approved status
+    return currentUser.id === admission.doctorId && (admission.status === 'pending' || admission.status === 'approved');
   };
 
   const handleApprove = () => {
@@ -133,7 +133,7 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
   };
 
   const handleSurgeryUpdate = () => {
-    if (canEditSurgery() && admission.status === 'pending') {
+    if (canEditSurgery()) {
       onUpdate(admission.id, {
         surgery
       });
@@ -212,6 +212,23 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
           <p className="text-sm mt-1 p-2 bg-gray-50 rounded">{admission.reason}</p>
         </div>
 
+        {/* Surgery toggle - visible for creator during pending/approved status */}
+        {canEditSurgery() && !readonly && (
+          <div>
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="surgery"
+                checked={surgery}
+                onCheckedChange={(checked) => {
+                  setSurgery(checked);
+                  handleSurgeryUpdate();
+                }}
+              />
+              <Label htmlFor="surgery">Χειρουργείο</Label>
+            </div>
+          </div>
+        )}
+
         {admission.workflow.length > 0 && (
           <div>
             <Button 
@@ -251,26 +268,10 @@ export function AdmissionCard({ admission, currentUser, onUpdate, readonly = fal
           </div>
         )}
 
-        {!readonly && (canApprove() || canReject() || canConfirm() || canEditSurgery()) && (
+        {!readonly && (canApprove() || canReject() || canConfirm()) && (
           <>
             <Separator />
             <div className="space-y-4">
-              {canEditSurgery() && (
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="surgery"
-                    checked={surgery}
-                    onCheckedChange={(checked) => {
-                      setSurgery(checked);
-                      if (admission.status === 'pending') {
-                        handleSurgeryUpdate();
-                      }
-                    }}
-                  />
-                  <Label htmlFor="surgery">Χειρουργείο</Label>
-                </div>
-              )}
-              
               <div>
                 <Label htmlFor="comment" className="text-sm font-medium">Σχόλια:</Label>
                 <Textarea

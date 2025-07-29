@@ -25,6 +25,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const [showCalendar, setShowCalendar] = useState(false);
   const [showPrintReport, setShowPrintReport] = useState(false);
   const [selectedPrintDate, setSelectedPrintDate] = useState<Date>(new Date());
+  const [calendarAdmissions, setCalendarAdmissions] = useState<Admission[]>([]);
 
   if (!user) return null;
 
@@ -38,7 +39,6 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     return 'doctor'; // default fallback
   };
   
-  // Set default tab based on user role  
   const getDefaultTab = () => {
     const role = getUserRole();
     return role === 'receptionist' ? 'confirmed' : 'pending';
@@ -55,7 +55,6 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     return 'Ιατρός'; // default fallback
   };
 
-  // Create a user object with the necessary properties for the existing logic
   const currentUser: User = {
     id: user.id,
     name: user?.user_metadata?.full_name || user.email || 'Unknown User',
@@ -98,7 +97,6 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const canCreateAdmission = ['doctor', 'clinic_director', 'department_director', 'hospital_director'].includes(currentUser.role);
   const showConfirmedTab = ['doctor', 'clinic_director', 'department_director', 'hospital_director', 'receptionist'].includes(currentUser.role);
   
-  // For receptionists, only show confirmed admissions in confirmed tab
   const getReceptionistAdmissions = (status: string) => {
     if (currentUser.role === 'receptionist' && status === 'confirmed') {
       return admissions.filter(admission => admission.status === 'confirmed');
@@ -111,13 +109,20 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const displayRejectedAdmissions = currentUser.role === 'receptionist' ? [] : rejectedAdmissions;
   const displayConfirmedAdmissions = currentUser.role === 'receptionist' ? getReceptionistAdmissions('confirmed') : confirmedAdmissions;
 
-  const handleCalendarView = (date: Date) => {
+  const handleCalendarView = (date: Date, admissionsToShow: Admission[]) => {
     setSelectedPrintDate(date);
+    setCalendarAdmissions(admissionsToShow);
     setShowPrintReport(true);
   };
 
-  const handlePrintReport = () => {
+  const handlePrintReport = (admissionsToShow: Admission[]) => {
+    setCalendarAdmissions(admissionsToShow);
     setShowPrintReport(true);
+  };
+
+  const openCalendar = (admissionsToShow: Admission[]) => {
+    setCalendarAdmissions(admissionsToShow);
+    setShowCalendar(true);
   };
 
   return (
@@ -179,7 +184,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                         <AdmissionCard 
                           key={admission.id} 
                           admission={admission} 
-                           currentUser={currentUser}
+                          currentUser={currentUser}
                           onUpdate={onUpdateAdmission}
                         />
                       ))}
@@ -188,6 +193,19 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                 </TabsContent>
 
                 <TabsContent value="approved" className="space-y-4">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-semibold">Εγκεκριμένες Εισαγωγές</h3>
+                    <div className="flex space-x-2">
+                      <Button variant="outline" size="sm" onClick={() => openCalendar(displayApprovedAdmissions)}>
+                        <Calendar className="h-4 w-4 mr-2" />
+                        Ημερολόγιο
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handlePrintReport(displayApprovedAdmissions)}>
+                        <Printer className="h-4 w-4 mr-2" />
+                        Εκτύπωση
+                      </Button>
+                    </div>
+                  </div>
                   {displayApprovedAdmissions.length === 0 ? (
                     <Card>
                       <CardContent className="flex items-center justify-center py-8">
@@ -200,7 +218,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                         <AdmissionCard 
                           key={admission.id} 
                           admission={admission} 
-                           currentUser={currentUser}
+                          currentUser={currentUser}
                           onUpdate={onUpdateAdmission}
                         />
                       ))}
@@ -209,6 +227,19 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                 </TabsContent>
 
                 <TabsContent value="rejected" className="space-y-4">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-semibold">Απορριφθείσες Εισαγωγές</h3>
+                    <div className="flex space-x-2">
+                      <Button variant="outline" size="sm" onClick={() => openCalendar(displayRejectedAdmissions)}>
+                        <Calendar className="h-4 w-4 mr-2" />
+                        Ημερολόγιο
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handlePrintReport(displayRejectedAdmissions)}>
+                        <Printer className="h-4 w-4 mr-2" />
+                        Εκτύπωση
+                      </Button>
+                    </div>
+                  </div>
                   {displayRejectedAdmissions.length === 0 ? (
                     <Card>
                       <CardContent className="flex items-center justify-center py-8">
@@ -221,7 +252,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                         <AdmissionCard 
                           key={admission.id} 
                           admission={admission} 
-                           currentUser={currentUser}
+                          currentUser={currentUser}
                           onUpdate={onUpdateAdmission}
                         />
                       ))}
@@ -236,11 +267,11 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-semibold">Επιβεβαιωμένες Εισαγωγές</h3>
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="sm" onClick={() => setShowCalendar(true)}>
+                    <Button variant="outline" size="sm" onClick={() => openCalendar(displayConfirmedAdmissions)}>
                       <Calendar className="h-4 w-4 mr-2" />
                       Ημερολόγιο
                     </Button>
-                    <Button variant="outline" size="sm" onClick={handlePrintReport}>
+                    <Button variant="outline" size="sm" onClick={() => handlePrintReport(displayConfirmedAdmissions)}>
                       <Printer className="h-4 w-4 mr-2" />
                       Εκτύπωση
                     </Button>
@@ -258,9 +289,9 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                       <AdmissionCard 
                         key={admission.id} 
                         admission={admission} 
-                         currentUser={currentUser}
-                         onUpdate={onUpdateAdmission}
-                         readonly={currentUser.role === 'receptionist'}
+                        currentUser={currentUser}
+                        onUpdate={onUpdateAdmission}
+                        readonly={currentUser.role === 'receptionist'}
                       />
                     ))}
                   </div>
@@ -284,8 +315,8 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
         <CalendarDialog
           open={showCalendar}
           onClose={() => setShowCalendar(false)}
-          admissions={displayConfirmedAdmissions}
-          onViewDate={handleCalendarView}
+          admissions={calendarAdmissions}
+          onViewDate={(date) => handleCalendarView(date, calendarAdmissions)}
         />
       )}
 
@@ -301,7 +332,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
               ×
             </Button>
             <AdmissionsPrintReport
-              admissions={displayConfirmedAdmissions}
+              admissions={calendarAdmissions}
               selectedDate={selectedPrintDate}
             />
             <div className="p-4 border-t no-print flex justify-center space-x-2">

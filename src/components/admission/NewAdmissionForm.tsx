@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { CalendarIcon, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { el } from 'date-fns/locale';
@@ -24,6 +25,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
     treatingDoctor: currentUser.name
   });
 
+  const [surgery, setSurgery] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showDiagnosisDropdown, setShowDiagnosisDropdown] = useState(false);
   const [showClinicDropdown, setShowClinicDropdown] = useState(false);
@@ -102,7 +104,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
       admissionDate: formData.admissionDate,
       reason: selectedDiagnosis ? selectedDiagnosis.diagnosis_name : '',
       status: (patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' ? 'pending' : 'approved') as Admission['status'],
-      surgery: false,
+      surgery: surgery, // Include surgery setting
       workflow: [initialWorkflowStep]
     };
 
@@ -121,6 +123,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
       admissionType: 'Προγραμματισμένη',
       treatingDoctor: currentUser.name
     });
+    setSurgery(false);
   };
 
   return (
@@ -332,6 +335,16 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
                   />
                 </div>
               )}
+            </div>
+
+            {/* Surgery Toggle */}
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="surgery"
+                checked={surgery}
+                onCheckedChange={setSurgery}
+              />
+              <Label htmlFor="surgery">Χειρουργείο</Label>
             </div>
 
             <div>
