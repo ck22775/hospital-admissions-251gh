@@ -36,6 +36,7 @@ export function useAdmissionData(open: boolean) {
       
       if (error) {
         console.error('Error fetching diagnoses:', error);
+        console.error('Error details:', JSON.stringify(error, null, 2));
         throw error;
       }
       
@@ -46,6 +47,7 @@ export function useAdmissionData(open: boolean) {
       setDiagnoses(data || []);
     } catch (error) {
       console.error('Error in fetchDiagnoses:', error);
+      console.error('Full error object:', JSON.stringify(error, null, 2));
       setDiagnoses([]);
     }
   };
@@ -60,6 +62,7 @@ export function useAdmissionData(open: boolean) {
       
       if (error) {
         console.error('Error fetching clinics:', error);
+        console.error('Error details:', JSON.stringify(error, null, 2));
         throw error;
       }
       
@@ -70,6 +73,7 @@ export function useAdmissionData(open: boolean) {
       setClinics(data || []);
     } catch (error) {
       console.error('Error in fetchClinics:', error);
+      console.error('Full error object:', JSON.stringify(error, null, 2));
       setClinics([]);
     }
   };
