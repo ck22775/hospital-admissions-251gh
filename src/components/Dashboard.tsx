@@ -92,18 +92,17 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
-      // Show admissions from doctors in their clinic that are pending or need clinic director approval
+      // Show pending admissions from doctors in their clinic that need clinic director approval
       filtered = filtered.filter(admission => {
         return admission.clinic === currentUser.clinic && 
-               (status === 'pending');
+               admission.approval_stage === 'pending_clinic_director';
       });
     } else if (currentUser.role === 'department_director') {
-      // Show admissions from all clinics in their department that need department director approval
+      // Show pending admissions from all clinics in their department that need department director approval
       const departmentClinics = getDepartmentClinics(currentUser.department);
       filtered = filtered.filter(admission => {
         return departmentClinics.includes(admission.clinic || '') && 
-               (admission.approval_stage === 'pending_department_director' || 
-                (status === 'pending' && admission.approval_stage === 'pending_department_director'));
+               admission.approval_stage === 'pending_department_director';
       });
     }
     // Hospital director and admin see all admissions
