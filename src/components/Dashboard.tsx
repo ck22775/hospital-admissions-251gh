@@ -9,7 +9,7 @@ import { Admission, User } from '@/types/hospital';
 import { NewAdmissionDialog } from './NewAdmissionDialog';
 import { AdmissionCard } from './AdmissionCard';
 import { CalendarDialog } from './calendar/CalendarDialog';
-import { AdmissionsPrintReport } from './print/AdmissionsPrintReport';
+import { SimplePrintReport } from './print/SimplePrintReport';
 
 interface DashboardProps {
   admissions: Admission[];
@@ -92,15 +92,19 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
-      // Show admissions from doctors in their clinic - use the clinic field from admission
+      // Show admissions from doctors in their clinic that need clinic director approval
       filtered = filtered.filter(admission => {
-        return admission.clinic === currentUser.clinic;
+        return admission.clinic === currentUser.clinic && 
+               (admission.approval_stage === 'pending_clinic_director' || 
+                (status === 'pending' && admission.approval_stage === 'pending_clinic_director'));
       });
     } else if (currentUser.role === 'department_director') {
-      // Show admissions from all clinics in their department - need to map clinics to departments
+      // Show admissions from all clinics in their department that need department director approval
       const departmentClinics = getDepartmentClinics(currentUser.department);
       filtered = filtered.filter(admission => {
-        return departmentClinics.includes(admission.clinic || '');
+        return departmentClinics.includes(admission.clinic || '') && 
+               (admission.approval_stage === 'pending_department_director' || 
+                (status === 'pending' && admission.approval_stage === 'pending_department_director'));
       });
     }
     // Hospital director and admin see all admissions
@@ -125,7 +129,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const confirmedAdmissions = getFilteredAdmissions('confirmed');
 
   const canCreateAdmission = ['doctor', 'clinic_director', 'department_director', 'hospital_director'].includes(currentUser.role);
-  const showConfirmedTab = ['doctor', 'clinic_director', 'department_director', 'hospital_director', 'receptionist'].includes(currentUser.role);
+  const showConfirmedTab = ['doctor', 'hospital_director', 'receptionist'].includes(currentUser.role);
   
   const getReceptionistAdmissions = (status: string) => {
     if (currentUser.role === 'receptionist' && status === 'confirmed') {
@@ -371,9 +375,12 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
             >
               ×
             </Button>
-            <AdmissionsPrintReport
+            <SimplePrintReport
               admissions={calendarAdmissions}
               selectedDate={selectedPrintDate}
+              userRole={currentUser.role}
+              userClinic={currentUser.clinic}
+              userDepartment={currentUser.department}
             />
             <div className="p-4 border-t no-print flex justify-center space-x-2">
               <Button onClick={() => window.print()}>Εκτύπωση</Button>
