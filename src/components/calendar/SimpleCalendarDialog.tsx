@@ -22,7 +22,7 @@ export function SimpleCalendarDialog({ open, onClose, admissions, onViewDate }: 
 
   const getAdmissionsForDate = (date: Date) => {
     return admissions.filter(admission => {
-      const admissionDate = new Date(admission.admissionDate);
+      const admissionDate = new Date(admission.admission_date);
       return format(admissionDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd');
     });
   };

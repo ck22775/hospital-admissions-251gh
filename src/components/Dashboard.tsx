@@ -80,7 +80,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     if (!filteredDate) return admissions;
     
     return admissions.filter(admission => {
-      const admissionDate = new Date(admission.admissionDate);
+      const admissionDate = new Date(admission.admission_date);
       return admissionDate.toDateString() === filteredDate.toDateString();
     });
   };

@@ -18,21 +18,20 @@ export interface Patient {
 
 export interface Admission {
   id: string;
-  patientId: string;
-  patient: Patient;
-  doctorId: string;
-  doctor: User;
-  clinicDirectorId: string;
-  departmentDirectorId: string;
-  admissionDate: Date;
-  reason: string;
+  patient_first_name: string;
+  patient_last_name: string;
+  social_insurance_number: string;
+  patient_type: string;
+  admission_diagnosis: string;
+  doctor_name: string;
+  clinic: string;
+  admission_date: Date;
   status: 'pending' | 'approved' | 'rejected' | 'confirmed';
-  approval_stage?: string; // Add this field to track approval stages
+  approval_stage?: string;
   surgery: boolean;
-  created_by: string; // Add this missing property
+  created_by: string;
   createdAt: Date;
   updatedAt: Date;
-  workflow: WorkflowStep[];
 }
 
 export interface WorkflowStep {

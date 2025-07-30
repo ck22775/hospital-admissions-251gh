@@ -163,7 +163,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
         <div className="flex justify-between items-start">
           <CardTitle className="flex items-center gap-2 text-lg">
             <User className="h-5 w-5" />
-            {admission.patient.name}
+            {`${admission.patient_first_name} ${admission.patient_last_name}`}
           </CardTitle>
           <div className="flex items-center gap-2">
             {getStatusBadge(admission.status)}
@@ -184,24 +184,24 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
             <div className="flex items-center gap-2 text-sm">
               <User className="h-4 w-4 text-muted-foreground" />
               <span className="font-medium">ΑΜΚΑ:</span>
-              <span>{admission.patient.amka}</span>
+              <span>{admission.social_insurance_number}</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               <Calendar className="h-4 w-4 text-muted-foreground" />
               <span className="font-medium">Ημ/νία Εισαγωγής:</span>
-              <span>{format(admission.admissionDate, 'dd/MM/yyyy', { locale: el })}</span>
+              <span>{format(admission.admission_date, 'dd/MM/yyyy', { locale: el })}</span>
             </div>
           </div>
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm">
               <FileText className="h-4 w-4 text-muted-foreground" />
               <span className="font-medium">Ιδιότητα:</span>
-              <span>{admission.patient.type}</span>
+              <span>{admission.patient_type}</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               <Stethoscope className="h-4 w-4 text-muted-foreground" />
               <span className="font-medium">Θεράπων:</span>
-              <span>{admission.doctor.name}</span>
+              <span>{admission.doctor_name}</span>
             </div>
           </div>
         </div>
@@ -212,7 +212,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
             <FileText className="h-4 w-4 text-muted-foreground mt-0.5" />
             <div className="flex-1">
               <span className="font-medium">Διάγνωση:</span>
-              <p className="text-muted-foreground mt-1">{admission.reason}</p>
+              <p className="text-muted-foreground mt-1">{admission.admission_diagnosis}</p>
             </div>
           </div>
         </div>

@@ -95,18 +95,17 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
     };
 
     const admission = {
-      patientId: patient.id,
-      patient,
-      doctorId: currentUser.id,
-      doctor: currentUser,
-      clinicDirectorId: '',
-      departmentDirectorId: '',
-      admissionDate: formData.admissionDate,
-      reason: selectedDiagnosis ? selectedDiagnosis.diagnosis_name : '',
+      patient_first_name: patient.name.split(' ')[0] || '',
+      patient_last_name: patient.name.split(' ').slice(1).join(' ') || '',
+      social_insurance_number: patient.amka,
+      patient_type: patient.type,
+      admission_diagnosis: selectedDiagnosis ? selectedDiagnosis.diagnosis_name : '',
+      doctor_name: currentUser.name,
+      clinic: currentUser.clinic || '',
+      admission_date: formData.admissionDate,
       status: (patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' ? 'pending' : 'approved') as Admission['status'],
       surgery: surgery,
-      created_by: currentUser.id, // Add missing created_by property
-      workflow: [initialWorkflowStep]
+      created_by: currentUser.id
     };
 
     onSubmit(admission);

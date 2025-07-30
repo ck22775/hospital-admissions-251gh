@@ -27,32 +27,18 @@ export function useAdmissions() {
       // Transform database records to Admission type
       const transformedAdmissions: Admission[] = data?.map(record => ({
         id: record.id,
-        patientId: record.id, // Using admission id as patient id for now
-        patient: {
-          id: record.id,
-          name: `${record.patient_first_name} ${record.patient_last_name}`,
-          amka: record.social_insurance_number,
-          phone: record.phone_number || '',
-          type: record.patient_type as any
-        },
-        doctorId: record.created_by,
-        doctor: {
-          id: record.created_by,
-          name: record.doctor_name,
-          role: 'doctor',
-          title: 'Ιατρός',
-          department: 'surgical',
-          clinic: 'axeir'
-        },
-        clinicDirectorId: '',
-        departmentDirectorId: '',
-        admissionDate: new Date(record.admission_date),
-        reason: record.admission_diagnosis,
+        patient_first_name: record.patient_first_name,
+        patient_last_name: record.patient_last_name,
+        social_insurance_number: record.social_insurance_number,
+        patient_type: record.patient_type,
+        admission_diagnosis: record.admission_diagnosis,
+        doctor_name: record.doctor_name,
+        clinic: record.clinic,
+        admission_date: new Date(record.admission_date),
         status: record.status as Admission['status'],
         approval_stage: record.approval_stage,
         surgery: record.doctor_final_confirmation || false,
-        created_by: record.created_by, // Add this mapping
-        workflow: [],
+        created_by: record.created_by,
         createdAt: new Date(record.created_at || ''),
         updatedAt: new Date(record.created_at || '')
       })) || [];
@@ -69,7 +55,7 @@ export function useAdmissions() {
     if (!user) return;
 
     try {
-      const isNonBeneficiary = admission.patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)';
+      const isNonBeneficiary = admission.patient_type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)';
       
       // Determine the correct status and approval stage based on patient type
       let status = 'pending';
@@ -84,19 +70,19 @@ export function useAdmissions() {
       const { data, error } = await supabase
         .from('admissions')
         .insert({
-          patient_first_name: admission.patient.name.split(' ')[0],
-          patient_last_name: admission.patient.name.split(' ').slice(1).join(' '),
-          social_insurance_number: admission.patient.amka,
-          phone_number: admission.patient.phone || '',
-          patient_type: admission.patient.type,
-          admission_date: admission.admissionDate.toISOString().split('T')[0],
-          admission_diagnosis: admission.reason,
-          doctor_name: admission.doctor.name,
+          patient_first_name: admission.patient_first_name,
+          patient_last_name: admission.patient_last_name,
+          social_insurance_number: admission.social_insurance_number,
+          phone_number: '',
+          patient_type: admission.patient_type,
+          admission_date: admission.admission_date.toISOString().split('T')[0],
+          admission_diagnosis: admission.admission_diagnosis,
+          doctor_name: admission.doctor_name,
           created_by: user.id,
-          creator_role: admission.doctor.role,
+          creator_role: 'doctor',
           status: status,
           approval_stage: approvalStage,
-          clinic: admission.reason, // Using reason as clinic for now
+          clinic: admission.clinic,
           admission_type: 'scheduled',
           doctor_final_confirmation: admission.surgery || false
         })
