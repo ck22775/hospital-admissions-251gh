@@ -101,7 +101,7 @@ export function NewAdmissionForm({ open, onClose, onSubmit, currentUser }: NewAd
       patient_type: patient.type,
       admission_diagnosis: selectedDiagnosis ? selectedDiagnosis.diagnosis_name : '',
       doctor_name: currentUser.name,
-      clinic: currentUser.clinic || '',
+      clinic: selectedClinic ? selectedClinic.code : '',
       admission_date: formData.admissionDate,
       status: (patient.type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)' ? 'pending' : 'approved') as Admission['status'],
       surgery: surgery,
