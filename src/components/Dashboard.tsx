@@ -55,13 +55,24 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     return 'Ιατρός'; // default fallback
   };
 
+  // Get user's clinic and department from their roles
+  const getUserClinicFromRoles = (): string | undefined => {
+    const clinicRole = userRoles.find(role => role.includes('clinic_director_'));
+    return clinicRole ? clinicRole.replace('clinic_director_', '') : undefined;
+  };
+
+  const getUserDepartmentFromRoles = (): string | undefined => {
+    const deptRole = userRoles.find(role => role.includes('department_director_'));
+    return deptRole ? deptRole.replace('department_director_', '') : undefined;
+  };
+
   const currentUser: User = {
     id: user.id,
     name: user?.user_metadata?.full_name || user.email || 'Unknown User',
     role: getUserRole(),
     title: getUserTitle(),
-    department: 'surgical',
-    clinic: 'axeir'
+    department: getUserDepartmentFromRoles() || 'surgical',
+    clinic: getUserClinicFromRoles() || 'axeir'
   };
 
   // Apply date filtering to the admissions
@@ -81,16 +92,15 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
-      // Show admissions from doctors in their clinic - for all statuses including confirmed
+      // Show admissions from doctors in their clinic - use the clinic field from admission
       filtered = filtered.filter(admission => {
-        // Use the doctor object from the admission to get their clinic
-        return admission.doctor?.clinic === currentUser.clinic;
+        return admission.clinic === currentUser.clinic;
       });
     } else if (currentUser.role === 'department_director') {
-      // Show admissions from all clinics in their department - for all statuses including confirmed  
+      // Show admissions from all clinics in their department - need to map clinics to departments
+      const departmentClinics = getDepartmentClinics(currentUser.department);
       filtered = filtered.filter(admission => {
-        // Use the doctor object from the admission to get their department
-        return admission.doctor?.department === currentUser.department;
+        return departmentClinics.includes(admission.clinic || '');
       });
     }
     // Hospital director and admin see all admissions
@@ -98,6 +108,16 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     return filtered;
   };
 
+  // Helper function to get clinics for a department
+  const getDepartmentClinics = (department?: string): string[] => {
+    const clinicsByDepartment: Record<string, string[]> = {
+      'surgical': ['aggx', 'aorth', 'axeir', 'borth', 'bxeir', 'gyn', 'thrx', 'nrx', 'our', 'ofth', 'plast', 'orl'],
+      'pathological': ['aimat', 'apath', 'bpath', 'gastr', 'derm', 'endokr', 'kard', 'neur', 'nefr', 'ogk', 'pneum', 'reum', 'psych'],
+      'laboratories': ['epakt'],
+      'dental': ['gnath']
+    };
+    return clinicsByDepartment[department || ''] || [];
+  };
 
   const pendingAdmissions = getFilteredAdmissions('pending');
   const approvedAdmissions = getFilteredAdmissions('approved');
@@ -126,7 +146,18 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   };
 
   const handlePrintReport = (admissionsToShow: Admission[]) => {
-    setCalendarAdmissions(admissionsToShow);
+    // Filter admissions based on current user role for print report
+    let roleBased = admissionsToShow;
+    if (currentUser.role === 'clinic_director') {
+      roleBased = admissionsToShow.filter(admission => admission.clinic === currentUser.clinic);
+    } else if (currentUser.role === 'department_director') {
+      const departmentClinics = getDepartmentClinics(currentUser.department);
+      roleBased = admissionsToShow.filter(admission => departmentClinics.includes(admission.clinic || ''));
+    } else if (currentUser.role === 'doctor') {
+      roleBased = admissionsToShow.filter(admission => admission.created_by === currentUser.id);
+    }
+    
+    setCalendarAdmissions(roleBased);
     setShowPrintReport(true);
   };
 
