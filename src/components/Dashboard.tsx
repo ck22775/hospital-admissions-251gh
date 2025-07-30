@@ -92,11 +92,10 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
-      // Show admissions from doctors in their clinic that need clinic director approval
+      // Show admissions from doctors in their clinic that are pending or need clinic director approval
       filtered = filtered.filter(admission => {
         return admission.clinic === currentUser.clinic && 
-               (admission.approval_stage === 'pending_clinic_director' || 
-                (status === 'pending' && admission.approval_stage === 'pending_clinic_director'));
+               (status === 'pending');
       });
     } else if (currentUser.role === 'department_director') {
       // Show admissions from all clinics in their department that need department director approval
