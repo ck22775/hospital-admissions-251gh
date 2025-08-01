@@ -120,7 +120,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const getDepartmentClinics = (department?: string): string[] => {
     const clinicsByDepartment: Record<string, string[]> = {
       'surgical': ['aggx', 'aorth', 'axeir', 'borth', 'bxeir', 'gyn', 'thrx', 'nrx', 'our', 'ofth', 'plast', 'orl'],
-      'pathological': ['aimat', 'apath', 'bpath', 'gastr', 'derm', 'endokr', 'kard', 'neur', 'nefr', 'ogk', 'pneum', 'reum', 'psych'],
+      'pathological': ['aimat', 'apath', 'bpath', 'gastr', 'derm', 'endokr', 'HMAT', 'HOGK', 'kard', 'MTN', 'neur', 'nefr', 'ogk', 'pneum', 'reum', 'psych'],
       'laboratories': ['epakt'],
       'dental': ['gnath']
     };
