@@ -55,9 +55,18 @@ export function useAdmissions() {
     if (!user) return;
 
     try {
-      // All admissions start pending and go through the approval workflow
-      const status = 'pending';
-      const approvalStage = 'pending_clinic_director';
+      const isNonBeneficiary = admission.patient_type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)';
+      
+      // Determine the correct status and approval stage based on patient type
+      let status = 'pending';
+      let approvalStage = 'pending_clinic_director';
+      
+      // Only non-beneficiaries go through the approval workflow
+      // All other patients are auto-approved and pending for final confirmation
+      if (!isNonBeneficiary) {
+        status = 'approved';
+        approvalStage = 'approved';
+      }
 
       const { data, error } = await supabase
         .from('admissions')

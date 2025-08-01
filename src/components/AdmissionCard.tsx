@@ -252,7 +252,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
             <div className="flex gap-2">
               <Button 
                 onClick={() => handleApproval(true)}
-                className="flex-1"
+                className="flex-1 bg-green-600 hover:bg-green-700"
                 size="sm"
               >
                 <CheckCircle className="h-4 w-4 mr-2" />
