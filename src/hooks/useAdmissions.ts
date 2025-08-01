@@ -61,7 +61,7 @@ export function useAdmissions() {
       let status = 'pending';
       let approvalStage = 'pending_clinic_director';
       
-      // Regular patients (not "Μη Δικαιούχος") are auto-approved
+      // Regular patients (not "Μη Δικαιούχος") are auto-approved and skip clinic director approval
       if (!isNonBeneficiary) {
         status = 'approved';
         approvalStage = 'approved';
