@@ -104,8 +104,14 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
         return departmentClinics.includes(admission.clinic || '') && 
                admission.approval_stage === 'pending_department_director';
       });
+    } else if (currentUser.role === 'hospital_director') {
+      // Hospital director sees admissions at their approval stage or department level if no dept director
+      filtered = filtered.filter(admission => {
+        return admission.approval_stage === 'pending_hospital_director' ||
+               admission.approval_stage === 'pending_department_director';
+      });
     }
-    // Hospital director and admin see all admissions
+    // Admin sees all admissions
     
     return filtered;
   };
