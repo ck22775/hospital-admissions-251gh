@@ -43,6 +43,9 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
   const canApprove = () => {
     if (admission.status !== 'pending' || readonly) return false;
     
+    // Hospital director can approve at any stage if needed (override capability)
+    if (currentUser.role === 'hospital_director') return true;
+    
     switch (admission.approval_stage) {
       case 'pending_clinic_director':
         return currentUser.role === 'clinic_director';
