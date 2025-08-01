@@ -22,7 +22,7 @@ export function SimplePrintReport({
   
   // Filter admissions based on user role
   const getFilteredAdmissions = () => {
-    let filtered = admissions.filter(admission => admission.status === 'confirmed');
+    let filtered = admissions.filter(admission => admission.status === 'approved');
     
     if (userRole === 'clinic_director' && userClinic) {
       filtered = filtered.filter(admission => admission.clinic === userClinic);
