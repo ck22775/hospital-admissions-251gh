@@ -100,9 +100,16 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     } else if (currentUser.role === 'department_director') {
       // Show ALL pending admissions from all clinics in their department - full override capability
       const departmentClinics = getDepartmentClinics(currentUser.department);
+      console.log('Department director filtering:', { 
+        department: currentUser.department, 
+        departmentClinics, 
+        admissionsCount: filtered.length,
+        filteredAdmissions: filtered.map(a => ({ clinic: a.clinic, status: a.status, approval_stage: a.approval_stage }))
+      });
       filtered = filtered.filter(admission => {
         return departmentClinics.includes(admission.clinic || '');
       });
+      console.log('After department filtering:', filtered.length);
     } else if (currentUser.role === 'hospital_director') {
       // Hospital director sees all pending admissions to allow override capability
       filtered = filtered.filter(admission => {
