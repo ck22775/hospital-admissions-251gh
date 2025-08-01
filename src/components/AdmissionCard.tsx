@@ -46,6 +46,9 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
     // Hospital director can approve at any stage if needed (override capability)
     if (currentUser.role === 'hospital_director') return true;
     
+    // Department director can also override previous stages
+    if (currentUser.role === 'department_director') return true;
+    
     switch (admission.approval_stage) {
       case 'pending_clinic_director':
         return currentUser.role === 'clinic_director';

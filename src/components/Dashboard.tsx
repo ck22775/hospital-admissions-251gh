@@ -98,11 +98,12 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                admission.approval_stage === 'pending_clinic_director';
       });
     } else if (currentUser.role === 'department_director') {
-      // Show pending admissions from all clinics in their department that need department director approval
+      // Show pending admissions from all clinics in their department - also allow override capability
       const departmentClinics = getDepartmentClinics(currentUser.department);
       filtered = filtered.filter(admission => {
         return departmentClinics.includes(admission.clinic || '') && 
-               admission.approval_stage === 'pending_department_director';
+               (admission.approval_stage === 'pending_department_director' ||
+                admission.approval_stage === 'pending_clinic_director');
       });
     } else if (currentUser.role === 'hospital_director') {
       // Hospital director sees all pending admissions to allow override capability

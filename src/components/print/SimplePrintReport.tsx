@@ -20,9 +20,17 @@ export function SimplePrintReport({
 }: SimplePrintReportProps) {
   const printDate = selectedDate || new Date();
   
-  // Filter admissions based on user role
+  // Filter admissions based on user role and selected date
   const getFilteredAdmissions = () => {
     let filtered = admissions.filter(admission => admission.status === 'confirmed');
+    
+    // Filter by date if selected
+    if (selectedDate) {
+      filtered = filtered.filter(admission => {
+        const admissionDate = new Date(admission.admission_date);
+        return admissionDate.toDateString() === selectedDate.toDateString();
+      });
+    }
     
     if (userRole === 'clinic_director' && userClinic) {
       filtered = filtered.filter(admission => admission.clinic === userClinic);
