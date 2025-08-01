@@ -62,8 +62,8 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   };
 
   const getUserDepartmentFromRoles = (): string | undefined => {
-    const deptRole = userRoles.find(role => role.includes('department_director_'));
-    return deptRole ? deptRole.replace('department_director_', '') : undefined;
+    const deptRole = userRoles.find(role => role.includes('_department_director'));
+    return deptRole ? deptRole.replace('_department_director', '') : undefined;
   };
 
   const currentUser: User = {
