@@ -13,10 +13,11 @@ export function Header() {
   const getRoleDisplayName = (roles: string[]) => {
     if (roles.includes('admin')) return 'Διαχειριστής';
     if (roles.includes('hospital_director')) return 'Διοικητής Νοσοκομείου';
+    if (roles.includes('deputy_hospital_director')) return 'Α\' Υποδιοικητής';
     if (roles.some(role => role.includes('department_director'))) return 'Διευθυντής Τομέα';
     if (roles.some(role => role.includes('clinic_director'))) return 'Διευθυντής Κλινικής';
     if (roles.some(role => role.includes('doctor'))) return 'Ιατρός';
-    if (roles.includes('receptionist')) return 'Γραμματέας';
+    if (roles.includes('receptionist')) return 'Διακίνηση Ασθενών';
     return 'Χρήστης';
   };
 

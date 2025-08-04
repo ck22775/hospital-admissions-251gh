@@ -64,5 +64,6 @@ export const USER_ROLES: { value: UserRole; label: string }[] = [
   { value: 'doctor_orl', label: 'Ιατρός ΩΡΛ' },
   { value: 'doctor_gnath', label: 'Ιατρός Γναθοχειρουργικής' },
   { value: 'doctor_epakt', label: 'Ιατρός Επεμβατικής Ακτινολογίας' },
+  { value: 'deputy_hospital_director', label: 'Α\' Υποδιοικητής' },
   { value: 'receptionist', label: 'Διακίνηση Ασθενών' },
 ];

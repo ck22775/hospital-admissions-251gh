@@ -2,7 +2,7 @@
 export interface User {
   id: string;
   name: string;
-  role: 'hospital_director' | 'department_director' | 'clinic_director' | 'doctor' | 'receptionist' | 'admin';
+  role: 'hospital_director' | 'deputy_hospital_director' | 'department_director' | 'clinic_director' | 'doctor' | 'receptionist' | 'admin';
   department?: string;
   clinic?: string;
   title: string;

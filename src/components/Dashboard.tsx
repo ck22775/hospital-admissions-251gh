@@ -36,6 +36,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const getUserRole = (): User['role'] => {
     if (userRoles.includes('admin')) return 'admin';
     if (userRoles.includes('hospital_director')) return 'hospital_director';
+    if (userRoles.includes('deputy_hospital_director')) return 'deputy_hospital_director';
     if (userRoles.some(role => role.includes('department_director'))) return 'department_director';
     if (userRoles.some(role => role.includes('clinic_director'))) return 'clinic_director';
     if (userRoles.includes('receptionist')) return 'receptionist';
@@ -44,7 +45,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   
   const getDefaultTab = () => {
     const role = getUserRole();
-    return role === 'receptionist' ? 'confirmed' : 'pending';
+    return (role === 'receptionist' || role === 'deputy_hospital_director') ? 'confirmed' : 'pending';
   };
   
   const [activeTab, setActiveTab] = useState(getDefaultTab());
@@ -52,9 +53,10 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const getUserTitle = (): string => {
     if (userRoles.includes('admin')) return 'Administrator';
     if (userRoles.includes('hospital_director')) return 'Διοικητής Νοσοκομείου';
+    if (userRoles.includes('deputy_hospital_director')) return 'Α\' Υποδιοικητής';
     if (userRoles.some(role => role.includes('department_director'))) return 'Διευθυντής Τμήματος';
     if (userRoles.some(role => role.includes('clinic_director'))) return 'Διευθυντής Κλινικής';
-    if (userRoles.includes('receptionist')) return 'Υπεύθυνος Εισαγωγών';
+    if (userRoles.includes('receptionist')) return 'Διακίνηση Ασθενών';
     return 'Ιατρός'; // default fallback
   };
 
@@ -143,19 +145,21 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const confirmedAdmissions = getFilteredAdmissions('confirmed');
 
   const canCreateAdmission = ['doctor', 'clinic_director', 'department_director', 'hospital_director'].includes(currentUser.role);
-  const showConfirmedTab = ['doctor', 'hospital_director', 'receptionist'].includes(currentUser.role);
+  const showConfirmedTab = ['doctor', 'hospital_director', 'receptionist', 'deputy_hospital_director'].includes(currentUser.role);
   
   const getReceptionistAdmissions = (status: string) => {
-    if (currentUser.role === 'receptionist' && status === 'confirmed') {
+    if ((currentUser.role === 'receptionist' || currentUser.role === 'deputy_hospital_director') && status === 'confirmed') {
       return admissions.filter(admission => admission.status === 'confirmed');
     }
-    return currentUser.role === 'receptionist' ? [] : getFilteredAdmissions(status);
+    return (currentUser.role === 'receptionist' || currentUser.role === 'deputy_hospital_director') ? [] : getFilteredAdmissions(status);
   };
 
-  const displayPendingAdmissions = getDateFilteredAdmissions(currentUser.role === 'receptionist' ? [] : pendingAdmissions);
-  const displayApprovedAdmissions = getDateFilteredAdmissions(currentUser.role === 'receptionist' ? [] : approvedAdmissions);
-  const displayRejectedAdmissions = getDateFilteredAdmissions(currentUser.role === 'receptionist' ? [] : rejectedAdmissions);
-  const displayConfirmedAdmissions = getDateFilteredAdmissions(currentUser.role === 'receptionist' ? getReceptionistAdmissions('confirmed') : confirmedAdmissions);
+  const isReceptionistType = currentUser.role === 'receptionist' || currentUser.role === 'deputy_hospital_director';
+  
+  const displayPendingAdmissions = getDateFilteredAdmissions(isReceptionistType ? [] : pendingAdmissions);
+  const displayApprovedAdmissions = getDateFilteredAdmissions(isReceptionistType ? [] : approvedAdmissions);
+  const displayRejectedAdmissions = getDateFilteredAdmissions(isReceptionistType ? [] : rejectedAdmissions);
+  const displayConfirmedAdmissions = getDateFilteredAdmissions(isReceptionistType ? getReceptionistAdmissions('confirmed') : confirmedAdmissions);
 
   const handleCalendarView = (date: Date, admissionsToShow: Admission[]) => {
     setSelectedPrintDate(date);
@@ -214,8 +218,8 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className={`grid w-full ${currentUser.role === 'receptionist' ? 'grid-cols-1' : 'grid-cols-4'}`}>
-            {currentUser.role !== 'receptionist' && (
+          <TabsList className={`grid w-full ${isReceptionistType ? 'grid-cols-1' : 'grid-cols-4'}`}>
+            {!isReceptionistType && (
               <>
                 <TabsTrigger value="pending" className="flex items-center space-x-2">
                   <span>Εκκρεμείς</span>
@@ -240,7 +244,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
           </TabsList>
 
           <div className="mt-6">
-            {currentUser.role !== 'receptionist' && (
+            {!isReceptionistType && (
               <>
                 <TabsContent value="pending" className="space-y-4">
                   {displayPendingAdmissions.length === 0 ? (
@@ -357,7 +361,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                         admission={admission} 
                         currentUser={currentUser}
                         onUpdateAdmission={onUpdateAdmission}
-                        readonly={currentUser.role === 'receptionist'}
+                        readonly={isReceptionistType}
                       />
                     ))}
                   </div>
