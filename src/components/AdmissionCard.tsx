@@ -9,7 +9,8 @@ import { User, Calendar, Stethoscope, FileText, CheckCircle, XCircle, Clock, Sci
 import { Admission } from '@/types/hospital';
 import { format } from 'date-fns';
 import { el } from 'date-fns/locale';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useAbsenceManagement } from '@/hooks/useAbsenceManagement';
 
 interface AdmissionCardProps {
   admission: Admission;
@@ -22,6 +23,43 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
   const [comment, setComment] = useState('');
   const [surgeryEnabled, setSurgeryEnabled] = useState(admission.surgery || false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [canApproveOverride, setCanApproveOverride] = useState(false);
+  const { getAbsentUsersByRole } = useAbsenceManagement();
+
+  // Check if director can approve due to previous stage absence
+  useEffect(() => {
+    const checkAbsenceOverride = async () => {
+      if (currentUser.role === 'department_director' && admission.approval_stage === 'pending_clinic_director') {
+        // Check if clinic director is absent
+        const absentUsers = await getAbsentUsersByRole(`clinic_director_${admission.clinic}` as any);
+        setCanApproveOverride(absentUsers.length > 0);
+      } else if (currentUser.role === 'hospital_director' && admission.approval_stage === 'pending_department_director') {
+        // Check if department director is absent
+        const departmentRole = getDepartmentFromClinic(admission.clinic || '');
+        const absentUsers = await getAbsentUsersByRole(`${departmentRole}_department_director` as any);
+        setCanApproveOverride(absentUsers.length > 0);
+      } else {
+        setCanApproveOverride(false);
+      }
+    };
+
+    checkAbsenceOverride();
+  }, [admission.approval_stage, admission.clinic, currentUser.role, getAbsentUsersByRole]);
+
+  const getDepartmentFromClinic = (clinic: string): string => {
+    const clinicToDepartment: Record<string, string> = {
+      'gnath': 'dental',
+      'aggx': 'surgical', 'aorth': 'surgical', 'axeir': 'surgical', 'borth': 'surgical', 
+      'bxeir': 'surgical', 'gyn': 'surgical', 'thrx': 'surgical', 'nrx': 'surgical', 
+      'our': 'surgical', 'ofth': 'surgical', 'plast': 'surgical', 'orl': 'surgical',
+      'aimat': 'pathological', 'apath': 'pathological', 'bpath': 'pathological', 
+      'gastr': 'pathological', 'derm': 'pathological', 'endokr': 'pathological', 
+      'kard': 'pathological', 'neur': 'pathological', 'nefr': 'pathological', 
+      'ogk': 'pathological', 'pneum': 'pathological', 'reum': 'pathological', 'psych': 'pathological',
+      'epakt': 'laboratories'
+    };
+    return clinicToDepartment[clinic] || 'laboratories';
+  };
 
   const getStatusBadge = (status: Admission['status']) => {
     const variants = {
@@ -43,17 +81,13 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
   const canApprove = () => {
     if (admission.status !== 'pending' || readonly) return false;
     
-    // Hospital director can approve at any stage if needed (override capability)
-    if (currentUser.role === 'hospital_director') return true;
-    
-    // Department director can also override previous stages
-    if (currentUser.role === 'department_director') return true;
-    
     switch (admission.approval_stage) {
       case 'pending_clinic_director':
-        return currentUser.role === 'clinic_director';
+        return currentUser.role === 'clinic_director' || 
+               (currentUser.role === 'department_director' && canApproveOverride);
       case 'pending_department_director': 
-        return currentUser.role === 'department_director';
+        return currentUser.role === 'department_director' || 
+               (currentUser.role === 'hospital_director' && canApproveOverride);
       case 'pending_hospital_director':
         return currentUser.role === 'hospital_director';
       default:
