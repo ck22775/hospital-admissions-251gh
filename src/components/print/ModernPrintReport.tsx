@@ -38,6 +38,40 @@ export function ModernPrintReport({
     return clinicsByDepartment[department] || [];
   };
 
+  // Helper function to translate clinic codes to Greek names
+  const getClinicGreekName = (clinicCode: string): string => {
+    const clinicTranslations: Record<string, string> = {
+      'aggx': 'Αγγειοχειρουργική',
+      'aorth': 'Α\' Ορθοπεδική',
+      'axeir': 'Α\' Χειρουργική',
+      'borth': 'Β\' Ορθοπεδική',
+      'bxeir': 'Β\' Χειρουργική',
+      'gyn': 'Γυναικολογική',
+      'thrx': 'Θωρακοχειρουργική',
+      'nrx': 'Νευροχειρουργική',
+      'our': 'Ουρολογική',
+      'ofth': 'Οφθαλμολογική',
+      'plast': 'Πλαστική Χειρουργική',
+      'orl': 'Ωτορινολαρυγγολογική',
+      'aimat': 'Α\' Παθολογική',
+      'apath': 'Α\' Παθολογική',
+      'bpath': 'Β\' Παθολογική',
+      'gastr': 'Γαστρεντερολογική',
+      'derm': 'Δερματολογική',
+      'endokr': 'Ενδοκρινολογική',
+      'kard': 'Καρδιολογική',
+      'neur': 'Νευρολογική',
+      'nefr': 'Νεφρολογική',
+      'ogk': 'Ογκολογική',
+      'pneum': 'Πνευμονολογική',
+      'reum': 'Ρευματολογική',
+      'psych': 'Ψυχιατρική',
+      'epakt': 'Επείγοντα',
+      'gnath': 'Γναθοχειρουργική'
+    };
+    return clinicTranslations[clinicCode] || clinicCode;
+  };
+
   // Filter admissions based on user role and selected date
   const getFilteredAdmissions = () => {
     let filtered = admissions.filter(admission => admission.status === 'confirmed');
@@ -88,16 +122,15 @@ export function ModernPrintReport({
           @media print {
             body { margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
             .print-container { 
-              position: absolute; 
-              left: 0; 
-              top: 0; 
-              width: 100%; 
-              height: 100vh;
-              margin: 0;
-              padding: 20px;
+              position: static !important; 
+              width: 100% !important; 
+              height: auto !important;
+              margin: 0 !important;
+              padding: 0 !important;
               font-size: 12px;
               line-height: 1.5;
-              background: white;
+              background: white !important;
+              box-shadow: none !important;
             }
             .no-print { display: none !important; }
             .print-header { border-bottom: 3px solid #2563eb; padding-bottom: 20px; margin-bottom: 30px; }
@@ -139,7 +172,7 @@ export function ModernPrintReport({
           }
           @page {
             margin: 15mm;
-            size: A4;
+            size: A4 landscape;
           }
         `}
       </style>
@@ -292,7 +325,7 @@ export function ModernPrintReport({
                       <td className="p-3 text-sm">
                         {format(new Date(admission.admission_date), 'dd/MM/yyyy', { locale: el })}
                       </td>
-                      <td className="p-3 text-sm">{admission.clinic}</td>
+                      <td className="p-3 text-sm">{getClinicGreekName(admission.clinic || '')}</td>
                       <td className="p-3 text-sm">{admission.admission_diagnosis}</td>
                       <td className="p-3 text-sm">{admission.doctor_name}</td>
                       <td className="p-3 text-center">
@@ -329,7 +362,7 @@ export function ModernPrintReport({
         <div className="print-footer text-center">
           <div className="flex justify-between items-center w-full">
             <div className="text-sm text-muted-foreground">
-              251 Γενικό Νοσοκομείο Αεροπορίας - Τηλ: 210 7462000
+              251 Γενικό Νοσοκομείο Αεροπορίας
             </div>
             <div className="text-sm text-muted-foreground">
               Εκτυπώθηκε: {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: el })}
