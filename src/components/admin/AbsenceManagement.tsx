@@ -113,7 +113,7 @@ export function AbsenceManagement({ currentAbsence, onAbsenceUpdate }: AbsenceMa
           Διαχείριση Απουσίας
         </CardTitle>
         <CardDescription>
-          Ορίστε τις ημερομηνίες απουσίας σας για αυτόματη κλιμάκωση των εγκρίσεων
+          Ορίστε τις ημερομηνίες απουσίας σας για αυτόματη προώθηση των αιτημάτων εισαγωγών
         </CardDescription>
       </CardHeader>
       <CardContent>
