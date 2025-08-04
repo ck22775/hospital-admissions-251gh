@@ -73,14 +73,18 @@ export function HospitalDirectorAbsenceManagement({
 
   const fetchAvailableUsers = async () => {
     try {
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+
       const { data, error } = await supabase
         .from('profiles')
         .select('id, full_name, email')
         .eq('account_status', 'approved')
         .eq('is_active', true)
-        .neq('id', (await supabase.auth.getUser()).data.user?.id);
+        .neq('id', userData.user?.id);
 
       if (error) throw error;
+      console.log('Available users for delegation:', data);
       setAvailableUsers(data || []);
     } catch (error) {
       console.error('Error fetching users:', error);
