@@ -9,7 +9,7 @@ import { Admission, User } from '@/types/hospital';
 import { NewAdmissionDialog } from './NewAdmissionDialog';
 import { AdmissionCard } from './AdmissionCard';
 import { CalendarDialog } from './calendar/CalendarDialog';
-import { SimplePrintReport } from './print/SimplePrintReport';
+import { ModernPrintReport } from './print/ModernPrintReport';
 import { AbsenceManagement } from './admin/AbsenceManagement';
 import { useAbsenceManagement } from '../hooks/useAbsenceManagement';
 
@@ -388,26 +388,14 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
 
       {showPrintReport && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg max-w-6xl max-h-[90vh] overflow-auto relative">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="absolute top-4 right-4 z-10 no-print"
-              onClick={() => setShowPrintReport(false)}
-            >
-              ×
-            </Button>
-            <SimplePrintReport
+          <div className="bg-white rounded-lg max-w-7xl max-h-[95vh] overflow-auto relative">
+            <ModernPrintReport
               admissions={calendarAdmissions}
-              selectedDate={selectedPrintDate}
               userRole={currentUser.role}
               userClinic={currentUser.clinic}
               userDepartment={currentUser.department}
+              onClose={() => setShowPrintReport(false)}
             />
-            <div className="p-4 border-t no-print flex justify-center space-x-2">
-              <Button onClick={() => window.print()}>Εκτύπωση</Button>
-              <Button variant="outline" onClick={() => setShowPrintReport(false)}>Κλείσιμο</Button>
-            </div>
           </div>
         </div>
       )}
