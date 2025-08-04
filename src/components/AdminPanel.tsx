@@ -5,6 +5,8 @@ import { useAdminPanel } from '@/hooks/useAdminPanel';
 import { useState } from 'react';
 import { Database } from '@/integrations/supabase/types';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { RefreshCw } from 'lucide-react';
 
 type UserRole = Database['public']['Enums']['user_role'];
 
@@ -19,7 +21,7 @@ interface Profile {
 }
 
 export function AdminPanel() {
-  const { profiles, loading, handleApproveUser, handleRejectUser, handleToggleActive } = useAdminPanel();
+  const { profiles, loading, handleApproveUser, handleRejectUser, handleToggleActive, fetchProfiles } = useAdminPanel();
   const [editingUser, setEditingUser] = useState<Profile | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -61,6 +63,16 @@ export function AdminPanel() {
                     className="w-full sm:w-80 pl-4 h-11 bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600"
                   />
                 </div>
+                <Button
+                  onClick={fetchProfiles}
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center space-x-2"
+                  disabled={loading}
+                >
+                  <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                  <span>Ανανέωση</span>
+                </Button>
                 <div className="flex items-center bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600">
                   <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
                     {filteredProfiles.length} από {profiles.length} χρήστες

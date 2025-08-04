@@ -124,6 +124,7 @@ export function useAdminPanel() {
     loading,
     handleApproveUser,
     handleRejectUser,
-    handleToggleActive
+    handleToggleActive,
+    fetchProfiles
   };
 }
