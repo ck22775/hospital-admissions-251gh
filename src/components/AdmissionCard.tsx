@@ -17,9 +17,10 @@ interface AdmissionCardProps {
   currentUser: any;
   onUpdateAdmission: (admissionId: string, updates: Partial<Admission>) => void;
   readonly?: boolean;
+  userRoles?: string[]; // Add userRoles to check for delegated permissions
 }
 
-export function AdmissionCard({ admission, currentUser, onUpdateAdmission, readonly = false }: AdmissionCardProps) {
+export function AdmissionCard({ admission, currentUser, onUpdateAdmission, readonly = false, userRoles = [] }: AdmissionCardProps) {
   const [comment, setComment] = useState('');
   const [surgeryEnabled, setSurgeryEnabled] = useState(admission.surgery || false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -81,15 +82,18 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
   const canApprove = () => {
     if (admission.status !== 'pending' || readonly) return false;
     
+    // Check if user has the required roles (including delegated ones)
+    const hasRole = (role: string) => userRoles.includes(role) || currentUser.role === role;
+    
     switch (admission.approval_stage) {
       case 'pending_clinic_director':
-        return currentUser.role === 'clinic_director' || 
-               (currentUser.role === 'department_director' && canApproveOverride);
+        return hasRole('clinic_director') || 
+               (hasRole('department_director') && canApproveOverride);
       case 'pending_department_director': 
-        return currentUser.role === 'department_director' || 
-               (currentUser.role === 'hospital_director' && canApproveOverride);
+        return hasRole('department_director') || 
+               (hasRole('hospital_director') && canApproveOverride);
       case 'pending_hospital_director':
-        return currentUser.role === 'hospital_director';
+        return hasRole('hospital_director');
       default:
         return false;
     }
