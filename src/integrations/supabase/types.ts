@@ -293,6 +293,54 @@ export type Database = {
         }
         Relationships: []
       }
+      role_delegations: {
+        Row: {
+          created_at: string
+          delegate_id: string
+          delegated_role: Database["public"]["Enums"]["user_role"]
+          delegation_end: string
+          delegation_start: string
+          delegator_id: string
+          id: string
+          is_active: boolean
+        }
+        Insert: {
+          created_at?: string
+          delegate_id: string
+          delegated_role: Database["public"]["Enums"]["user_role"]
+          delegation_end: string
+          delegation_start: string
+          delegator_id: string
+          id?: string
+          is_active?: boolean
+        }
+        Update: {
+          created_at?: string
+          delegate_id?: string
+          delegated_role?: Database["public"]["Enums"]["user_role"]
+          delegation_end?: string
+          delegation_start?: string
+          delegator_id?: string
+          id?: string
+          is_active?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_delegations_delegate_id_fkey"
+            columns: ["delegate_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_delegations_delegator_id_fkey"
+            columns: ["delegator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           assigned_at: string | null
@@ -346,6 +394,14 @@ export type Database = {
         Args: { clinic_name: string }
         Returns: string
       }
+      get_effective_user_roles: {
+        Args: { _user_id: string }
+        Returns: {
+          role: Database["public"]["Enums"]["user_role"]
+          is_delegated: boolean
+          delegator_name: string
+        }[]
+      }
       get_user_roles: {
         Args: { _user_id: string }
         Returns: {
@@ -359,6 +415,10 @@ export type Database = {
       is_user_absent: {
         Args: { _user_id: string }
         Returns: boolean
+      }
+      manage_role_delegations: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       reject_user_account: {
         Args: { _user_id: string }
