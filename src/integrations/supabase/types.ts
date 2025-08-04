@@ -253,6 +253,9 @@ export type Database = {
       }
       profiles: {
         Row: {
+          absence_reason: string | null
+          absent_from: string | null
+          absent_to: string | null
           account_status: string | null
           created_at: string | null
           email: string
@@ -263,6 +266,9 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          absence_reason?: string | null
+          absent_from?: string | null
+          absent_to?: string | null
           account_status?: string | null
           created_at?: string | null
           email: string
@@ -273,6 +279,9 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          absence_reason?: string | null
+          absent_from?: string | null
+          absent_to?: string | null
           account_status?: string | null
           created_at?: string | null
           email?: string
@@ -323,6 +332,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      get_absent_users_by_role: {
+        Args: { _role: Database["public"]["Enums"]["user_role"] }
+        Returns: {
+          user_id: string
+          full_name: string
+          absent_from: string
+          absent_to: string
+          absence_reason: string
+        }[]
+      }
       get_department_director_role: {
         Args: { clinic_name: string }
         Returns: string
@@ -334,6 +353,10 @@ export type Database = {
         }[]
       }
       is_admin: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
+      is_user_absent: {
         Args: { _user_id: string }
         Returns: boolean
       }

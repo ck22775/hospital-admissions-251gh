@@ -10,6 +10,8 @@ import { NewAdmissionDialog } from './NewAdmissionDialog';
 import { AdmissionCard } from './AdmissionCard';
 import { CalendarDialog } from './calendar/CalendarDialog';
 import { SimplePrintReport } from './print/SimplePrintReport';
+import { AbsenceManagement } from './admin/AbsenceManagement';
+import { useAbsenceManagement } from '../hooks/useAbsenceManagement';
 
 interface DashboardProps {
   admissions: Admission[];
@@ -20,6 +22,7 @@ interface DashboardProps {
 
 export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdateAdmission }: DashboardProps) {
   const { user, userRoles } = useSupabaseAuth();
+  const { absence, fetchAbsence } = useAbsenceManagement();
   const [showNewAdmission, setShowNewAdmission] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showPrintReport, setShowPrintReport] = useState(false);
@@ -201,6 +204,14 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
             </Button>
           </div>
         </div>
+
+        {/* Show absence management for clinic and department directors */}
+        {['clinic_director', 'department_director'].includes(currentUser.role) && (
+          <AbsenceManagement 
+            currentAbsence={absence}
+            onAbsenceUpdate={fetchAbsence}
+          />
+        )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className={`grid w-full ${currentUser.role === 'receptionist' ? 'grid-cols-1' : 'grid-cols-4'}`}>

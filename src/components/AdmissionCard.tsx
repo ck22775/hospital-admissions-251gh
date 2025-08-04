@@ -91,7 +91,7 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
     }
   };
 
-  const handleApproval = (approved: boolean) => {
+  const handleApproval = async (approved: boolean) => {
     if (approved) {
       const nextStage = getNextApprovalStage(admission.approval_stage || 'pending_clinic_director');
       const updates: Partial<Admission> = {
@@ -101,6 +101,30 @@ export function AdmissionCard({ admission, currentUser, onUpdateAdmission, reado
       
       console.log('Updating admission with:', updates);
       onUpdateAdmission(admission.id, updates);
+
+      // Check for absence notifications after approval
+      try {
+        const response = await fetch('https://yzqgfaxjeholfnrjlouz.supabase.co/functions/v1/handle-absence-notifications', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6cWdmYXhqZWhvbGZucmpsb3V6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDgzMjI1MTUsImV4cCI6MjA2Mzg5ODUxNX0.TJoBpi8WG-vfxyrzWilByKVJiKbFSoJbQhQIL4ytTu0`
+          },
+          body: JSON.stringify({
+            admissionId: admission.id,
+            currentStage: admission.approval_stage,
+            nextStage: nextStage,
+            clinic: admission.clinic
+          })
+        });
+        
+        const result = await response.json();
+        if (result.escalated) {
+          console.log(`Admission escalated due to absence of ${result.absentUser}`);
+        }
+      } catch (error) {
+        console.error('Error checking absence notifications:', error);
+      }
     } else {
       const updates: Partial<Admission> = {
         status: 'rejected',
