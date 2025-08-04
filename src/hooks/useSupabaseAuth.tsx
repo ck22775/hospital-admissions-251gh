@@ -50,24 +50,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUserRoles = async (userId: string) => {
     try {
-      console.log('Fetching roles for user:', userId);
+      console.log('Fetching effective roles for user:', userId);
       
-      const { data: roles, error } = await supabase.rpc('get_user_roles', {
+      const { data: roles, error } = await supabase.rpc('get_effective_user_roles', {
         _user_id: userId
       });
       
       if (error) {
-        console.error('Error fetching user roles:', error);
+        console.error('Error fetching effective user roles:', error);
         setUserRoles([]);
         return;
       }
       
       const rolesList = roles?.map((r: any) => r.role) || [];
-      console.log('User roles fetched:', rolesList, 'for user:', userId);
+      console.log('Effective user roles fetched:', rolesList, 'for user:', userId);
       console.log('Raw roles data:', roles);
       setUserRoles(rolesList);
     } catch (error) {
-      console.error('Error fetching user roles:', error);
+      console.error('Error fetching effective user roles:', error);
       setUserRoles([]);
     }
   };
