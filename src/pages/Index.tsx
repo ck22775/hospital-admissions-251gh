@@ -39,25 +39,12 @@ function AppContent() {
 
   // Check account status using profileStatus instead of userRoles length
   if (profileStatus === 'pending_approval') {
-    console.log('Showing pending approval screen');
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="text-center max-w-md mx-auto p-8">
-          <div className="mb-6">
-            <Logo className="h-16 w-16 mx-auto mb-4" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-800 mb-4">
-            251 Γενικό Νοσοκομείο Αεροπορίας
-          </h1>
-          <p className="text-gray-600 mb-4">
-            Ο λογαριασμός σας περιμένει έγκριση από διαχειριστή.
-          </p>
-          <p className="text-sm text-gray-500">
-            Θα ειδοποιηθείτε μόλις εγκριθεί ο λογαριασμός σας.
-          </p>
-        </div>
-      </div>
-    );
+    console.log('User has pending approval, signing out and showing login with message');
+    // Sign out the user and show login with pending approval message
+    const { signOut } = useSupabaseAuth();
+    signOut();
+    localStorage.setItem('pendingApprovalMessage', 'true');
+    return <AuthPage />;
   }
 
   if (profileStatus === 'rejected') {

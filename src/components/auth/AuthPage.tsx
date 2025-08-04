@@ -1,13 +1,23 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Logo } from '@/components/ui/logo';
 import { SignInForm } from './SignInForm';
 import { SignUpForm } from './SignUpForm';
 
 export function AuthPage() {
   const [activeTab, setActiveTab] = useState('signin');
+  const [pendingApprovalMessage, setPendingApprovalMessage] = useState(false);
+
+  useEffect(() => {
+    const hasPendingMessage = localStorage.getItem('pendingApprovalMessage');
+    if (hasPendingMessage) {
+      setPendingApprovalMessage(true);
+      localStorage.removeItem('pendingApprovalMessage');
+    }
+  }, []);
 
   const handleSignUpSuccess = () => {
     setActiveTab('signin');
@@ -28,6 +38,13 @@ export function AuthPage() {
           </p>
         </CardHeader>
         <CardContent>
+          {pendingApprovalMessage && (
+            <Alert className="mb-4">
+              <AlertDescription>
+                Ο λογαριασμός σας δημιουργήθηκε επιτυχώς και περιμένει έγκριση από διαχειριστή. Θα ειδοποιηθείτε μόλις εγκριθεί.
+              </AlertDescription>
+            </Alert>
+          )}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Σύνδεση</TabsTrigger>
