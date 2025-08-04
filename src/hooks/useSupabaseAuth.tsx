@@ -63,7 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       
       const rolesList = roles?.map((r: any) => r.role) || [];
-      console.log('User roles:', rolesList);
+      console.log('User roles fetched:', rolesList, 'for user:', userId);
+      console.log('Raw roles data:', roles);
       setUserRoles(rolesList);
     } catch (error) {
       console.error('Error fetching user roles:', error);
