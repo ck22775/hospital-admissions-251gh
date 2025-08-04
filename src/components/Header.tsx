@@ -1,6 +1,6 @@
 
 import { Button } from '@/components/ui/button';
-import { LogOut, User, Crown, Settings } from 'lucide-react';
+import { LogOut, User, Stethoscope, Settings } from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Logo } from '@/components/ui/logo';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -59,7 +59,7 @@ export function Header() {
                       onClick={handleNavigateToDirectorDashboard}
                       className="flex items-center space-x-2"
                     >
-                      <Crown className="h-4 w-4" />
+                      <Stethoscope className="h-4 w-4" />
                       <span>Πίνακας Διοικητή</span>
                     </Button>
                   )}
