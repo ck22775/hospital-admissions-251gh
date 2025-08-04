@@ -1,11 +1,14 @@
 
 import { Button } from '@/components/ui/button';
-import { LogOut, User } from 'lucide-react';
+import { LogOut, User, Crown, Settings } from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Logo } from '@/components/ui/logo';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 export function Header() {
   const { user, signOut, userRoles } = useSupabaseAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const getRoleDisplayName = (roles: string[]) => {
     if (roles.includes('admin')) return 'Διαχειριστής';
@@ -20,6 +23,14 @@ export function Header() {
   // Get full name from user metadata or default to email
   const getDisplayName = () => {
     return user?.user_metadata?.full_name || user?.email || 'Χρήστης';
+  };
+
+  const handleNavigateToDirectorDashboard = () => {
+    navigate('/hospital-director');
+  };
+
+  const handleNavigateToMain = () => {
+    navigate('/');
   };
 
   return (
@@ -38,6 +49,34 @@ export function Header() {
           
           {user && (
             <div className="flex items-center space-x-4">
+              {/* Navigation buttons for specific roles */}
+              {userRoles.includes('hospital_director') && (
+                <div className="flex items-center space-x-2">
+                  {location.pathname !== '/hospital-director' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleNavigateToDirectorDashboard}
+                      className="flex items-center space-x-2"
+                    >
+                      <Crown className="h-4 w-4" />
+                      <span>Πίνακας Διοικητή</span>
+                    </Button>
+                  )}
+                  {location.pathname === '/hospital-director' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleNavigateToMain}
+                      className="flex items-center space-x-2"
+                    >
+                      <Settings className="h-4 w-4" />
+                      <span>Κύρια Σελίδα</span>
+                    </Button>
+                  )}
+                </div>
+              )}
+              
               <div className="flex items-center space-x-2 text-sm text-gray-700">
                 <User className="h-4 w-4" />
                 <div className="text-right">

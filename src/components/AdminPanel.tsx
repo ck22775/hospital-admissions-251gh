@@ -1,11 +1,9 @@
 import { Header } from '@/components/Header';
 import { UserCard } from '@/components/admin/UserCard';
 import { UserEditDialog } from '@/components/admin/UserEditDialog';
-import { HospitalDirectorAbsenceManagement } from '@/components/admin/HospitalDirectorAbsenceManagement';
 import { AbsenceManagement } from '@/components/admin/AbsenceManagement';
 import { useAdminPanel } from '@/hooks/useAdminPanel';
 import { useAbsenceManagement } from '@/hooks/useAbsenceManagement';
-import { useRoleDelegation } from '@/hooks/useRoleDelegation';
 import { useState } from 'react';
 import { Database } from '@/integrations/supabase/types';
 import { Input } from '@/components/ui/input';
@@ -27,7 +25,6 @@ interface Profile {
 export function AdminPanel() {
   const { profiles, loading, handleApproveUser, handleRejectUser, handleToggleActive, fetchProfiles } = useAdminPanel();
   const { absence, fetchAbsence } = useAbsenceManagement();
-  const { hasRole } = useRoleDelegation();
   const [editingUser, setEditingUser] = useState<Profile | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -88,20 +85,12 @@ export function AdminPanel() {
             </div>
           </div>
 
-          {/* Absence Management Section */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            {hasRole('hospital_director') && (
-              <HospitalDirectorAbsenceManagement 
-                currentAbsence={absence}
-                onAbsenceUpdate={fetchAbsence}
-              />
-            )}
-            {!hasRole('hospital_director') && (
-              <AbsenceManagement 
-                currentAbsence={absence}
-                onAbsenceUpdate={fetchAbsence}
-              />
-            )}
+          {/* Absence Management Section - Only for non-hospital directors */}
+          <div className="grid gap-6">
+            <AbsenceManagement 
+              currentAbsence={absence}
+              onAbsenceUpdate={fetchAbsence}
+            />
           </div>
           
           {/* Users Grid */}
