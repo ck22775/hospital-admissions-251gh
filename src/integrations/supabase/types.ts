@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.3 (519615d)"
@@ -375,19 +375,19 @@ export type Database = {
     Functions: {
       approve_user_account: {
         Args: {
-          _user_id: string
           _role: Database["public"]["Enums"]["user_role"]
+          _user_id: string
         }
         Returns: undefined
       }
       get_absent_users_by_role: {
         Args: { _role: Database["public"]["Enums"]["user_role"] }
         Returns: {
-          user_id: string
-          full_name: string
+          absence_reason: string
           absent_from: string
           absent_to: string
-          absence_reason: string
+          full_name: string
+          user_id: string
         }[]
       }
       get_department_director_role: {
@@ -397,9 +397,9 @@ export type Database = {
       get_effective_user_roles: {
         Args: { _user_id: string }
         Returns: {
-          role: Database["public"]["Enums"]["user_role"]
-          is_delegated: boolean
           delegator_name: string
+          is_delegated: boolean
+          role: Database["public"]["Enums"]["user_role"]
         }[]
       }
       get_user_roles: {
