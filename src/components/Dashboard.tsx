@@ -10,8 +10,9 @@ import { NewAdmissionDialog } from './NewAdmissionDialog';
 import { AdmissionCard } from './AdmissionCard';
 import { CalendarDialog } from './calendar/CalendarDialog';
 import { ModernPrintReport } from './print/ModernPrintReport';
-import { AbsenceManagement } from './admin/AbsenceManagement';
+import { DirectorAbsenceManagement } from './admin/DirectorAbsenceManagement';
 import { useAbsenceManagement } from '../hooks/useAbsenceManagement';
+import { Database } from '@/integrations/supabase/types';
 
 interface DashboardProps {
   admissions: Admission[];
@@ -210,12 +211,26 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
         </div>
 
         {/* Show absence management for clinic and department directors */}
-        {['clinic_director', 'department_director'].includes(currentUser.role) && (
-          <AbsenceManagement 
-            currentAbsence={absence}
-            onAbsenceUpdate={fetchAbsence}
-          />
-        )}
+        <div className="mb-6 space-y-4">
+          {currentUser.role === 'clinic_director' && (
+            <DirectorAbsenceManagement 
+              currentAbsence={absence}
+              onAbsenceUpdate={fetchAbsence}
+              directorRole={userRoles.find(role => role.includes('clinic_director_')) as Database['public']['Enums']['user_role']}
+              title="Διαχείριση Απουσίας Διευθυντή Κλινικής"
+              description="Ως διευθυντής κλινικής, μπορείτε να ορίσετε περίοδο απουσίας και να αναθέσετε προσωρινά τις αρμοδιότητές σας σε άλλον χρήστη."
+            />
+          )}
+          {currentUser.role === 'department_director' && (
+            <DirectorAbsenceManagement 
+              currentAbsence={absence}
+              onAbsenceUpdate={fetchAbsence}
+              directorRole={userRoles.find(role => role.includes('department_director')) as Database['public']['Enums']['user_role']}
+              title="Διαχείριση Απουσίας Διευθυντή Τμήματος"
+              description="Ως διευθυντής τμήματος, μπορείτε να ορίσετε περίοδο απουσίας και να αναθέσετε προσωρινά τις αρμοδιότητές σας σε άλλον χρήστη."
+            />
+          )}
+        </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className={`grid w-full ${isReceptionistType ? 'grid-cols-1' : 'grid-cols-4'}`}>

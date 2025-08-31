@@ -1,6 +1,6 @@
 import React from 'react';
 import { Header } from '@/components/Header';
-import { HospitalDirectorAbsenceManagement } from '@/components/admin/HospitalDirectorAbsenceManagement';
+import { DirectorAbsenceManagement } from '@/components/admin/DirectorAbsenceManagement';
 import { useAbsenceManagement } from '@/hooks/useAbsenceManagement';
 import { useRoleDelegation } from '@/hooks/useRoleDelegation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -123,9 +123,12 @@ export function HospitalDirectorDashboard() {
 
           {/* Absence Management */}
           <div className="grid gap-6">
-            <HospitalDirectorAbsenceManagement 
+            <DirectorAbsenceManagement 
               currentAbsence={absence}
               onAbsenceUpdate={fetchAbsence}
+              directorRole="hospital_director"
+              title="Διαχείριση Απουσίας Διοικητή"
+              description="Ως διοικητής νοσοκομείου, μπορείτε να ορίσετε περίοδο απουσίας και να αναθέσετε προσωρινά τις αρμοδιότητές σας σε άλλον χρήστη."
             />
           </div>
 
