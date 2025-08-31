@@ -62,7 +62,7 @@ export function UserEditDialog({ open, onClose, profile, onSave }: UserEditDialo
   const handleSave = async () => {
     setLoading(true);
     try {
-      // Update profile
+      // Update profile information first
       const { error: profileError } = await supabase
         .from('profiles')
         .update({
@@ -75,9 +75,28 @@ export function UserEditDialog({ open, onClose, profile, onSave }: UserEditDialo
 
       if (profileError) throw profileError;
 
-      // If approved and role changed, update user roles
-      if (formData.account_status === 'approved' && formData.requested_role) {
-        // Remove all existing roles
+      // If user is being approved and role is assigned, use the secure approve_user_account function
+      if (formData.account_status === 'approved' && 
+          formData.requested_role && 
+          profile.account_status !== 'approved') {
+        
+        // Use the secure approve_user_account function instead of direct role manipulation
+        const { error: approveError } = await supabase.rpc('approve_user_account', {
+          _user_id: profile.id,
+          _role: formData.requested_role
+        });
+
+        if (approveError) throw approveError;
+
+        // Log the approval action for audit trail
+        console.log(`User ${profile.email} approved with role ${formData.requested_role} by admin`);
+      }
+      // If user is already approved but role changed, update roles securely
+      else if (formData.account_status === 'approved' && 
+               formData.requested_role && 
+               profile.account_status === 'approved') {
+        
+        // Remove existing roles and add new one
         const { error: deleteError } = await supabase
           .from('user_roles')
           .delete()
@@ -85,7 +104,6 @@ export function UserEditDialog({ open, onClose, profile, onSave }: UserEditDialo
 
         if (deleteError) throw deleteError;
 
-        // Add new role
         const { error: insertError } = await supabase
           .from('user_roles')
           .insert({
@@ -94,6 +112,9 @@ export function UserEditDialog({ open, onClose, profile, onSave }: UserEditDialo
           });
 
         if (insertError) throw insertError;
+
+        // Log the role change for audit trail
+        console.log(`User ${profile.email} role changed to ${formData.requested_role} by admin`);
       }
 
       toast({
@@ -103,6 +124,7 @@ export function UserEditDialog({ open, onClose, profile, onSave }: UserEditDialo
 
       onSave();
       onClose();
+
     } catch (error) {
       console.error('Error updating user:', error);
       toast({
