@@ -138,25 +138,22 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
 
   // Filter admissions based on user role and hierarchy
   const getFilteredAdmissions = (status: string) => {
+    console.log('=== RAW DATA DEBUG ===');
+    console.log('Total admissions loaded:', admissions.length);
+    console.log('All raw admissions:', admissions);
+    console.log('Status filter:', status);
+    
     let filtered = admissions.filter(admission => admission.status === status);
     
-    console.log('=== DEBUGGING ADMISSIONS FILTERING ===');
-    console.log('Current user:', currentUser);
-    console.log('Status being filtered:', status);
-    console.log('All admissions:', admissions.map(a => ({
+    console.log('=== AFTER STATUS FILTER ===');
+    console.log('Filtered by status count:', filtered.length);
+    console.log('Filtered admissions:', filtered.map(a => ({
       id: a.id,
       patient_type: a.patient_type,
       clinic: a.clinic,
       status: a.status,
       approval_stage: a.approval_stage,
       created_by: a.created_by
-    })));
-    console.log('Filtered by status:', filtered.map(a => ({
-      id: a.id,
-      patient_type: a.patient_type,
-      clinic: a.clinic,
-      status: a.status,
-      approval_stage: a.approval_stage
     })));
     
     if (currentUser.role === 'doctor') {
