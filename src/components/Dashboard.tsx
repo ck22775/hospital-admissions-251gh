@@ -99,21 +99,22 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
       // Show pending admissions from doctors in their clinic that need clinic director approval
+      const fullClinicName = getClinicNameFromCode(currentUser.clinic);
       filtered = filtered.filter(admission => {
-        return admission.clinic === currentUser.clinic && 
+        return admission.clinic === fullClinicName && 
                admission.approval_stage === 'pending_clinic_director';
       });
     } else if (currentUser.role === 'department_director') {
       // Show ALL pending admissions from all clinics in their department - full override capability
-      const departmentClinics = getDepartmentClinics(currentUser.department);
+      const departmentClinicNames = getDepartmentClinicNames(currentUser.department);
       console.log('Department director filtering:', { 
         department: currentUser.department, 
-        departmentClinics, 
+        departmentClinicNames, 
         admissionsCount: filtered.length,
         filteredAdmissions: filtered.map(a => ({ clinic: a.clinic, status: a.status, approval_stage: a.approval_stage }))
       });
       filtered = filtered.filter(admission => {
-        return departmentClinics.includes(admission.clinic || '');
+        return departmentClinicNames.includes(admission.clinic || '');
       });
       console.log('After department filtering:', filtered.length);
     } else if (currentUser.role === 'hospital_director') {
@@ -138,6 +139,46 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
       'dental': ['gnath']
     };
     return clinicsByDepartment[department || ''] || [];
+  };
+
+  // Helper function to map clinic codes to full clinic names
+  const getClinicNameFromCode = (clinicCode?: string): string => {
+    const clinicMapping: Record<string, string> = {
+      'aggx': 'ΑΓΓΕΙΟΛΟΓΙΚΗ',
+      'aorth': 'Α ΟΡΘΟΠΕΔΙΚΗ',
+      'axeir': 'Α ΧΕΙΡΟΥΡΓΙΚΗ',
+      'borth': 'Β ΟΡΘΟΠΕΔΙΚΗ', 
+      'bxeir': 'Β ΧΕΙΡΟΥΡΓΙΚΗ',
+      'gyn': 'ΓΥΝΑΙΚΟΛΟΓΙΚΗ',
+      'thrx': 'ΘΩΡΑΚΟΧΕΙΡΟΥΡΓΙΚΗ',
+      'nrx': 'ΝΕΥΡΟΧΕΙΡΟΥΡΓΙΚΗ',
+      'our': 'ΟΥΡΟΛΟΓΙΚΗ',
+      'ofth': 'ΟΦΘΑΛΜΟΛΟΓΙΚΗ',
+      'plast': 'ΠΛΑΣΤΙΚΗ ΧΕΙΡΟΥΡΓΙΚΗ',
+      'orl': 'ΩΡΛ',
+      'aimat': 'ΑΙΜΑΤΟΛΟΓΙΚΗ',
+      'apath': 'Α ΠΑΘΟΛΟΓΙΚΗ',
+      'bpath': 'Β ΠΑΘΟΛΟΓΙΚΗ',
+      'gastr': 'ΓΑΣΤΡΕΝΤΕΡΟΛΟΓΙΚΗ',
+      'derm': 'ΔΕΡΜΑΤΟΛΟΓΙΚΗ',
+      'endokr': 'ΕΝΔΟΚΡΙΝΟΛΟΓΙΚΗ',
+      'kard': 'ΚΑΡΔΙΟΛΟΓΙΚΗ',
+      'neur': 'ΝΕΥΡΟΛΟΓΙΚΗ',
+      'nefr': 'ΝΕΦΡΟΛΟΓΙΚΗ',
+      'ogk': 'ΟΓΚΟΛΟΓΙΚΗ',
+      'pneum': 'ΠΝΕΥΜΟΝΟΛΟΓΙΚΗ',
+      'reum': 'ΡΕΥΜΑΤΟΛΟΓΙΚΗ',
+      'psych': 'ΨΥΧΙΑΤΡΙΚΗ',
+      'epakt': 'ΕΠΕΙΓΟΥΣΑ ΠΑΘΗΣΗ',
+      'gnath': 'ΓΝΑΘΟΧΕΙΡΟΥΡΓΙΚΗ'
+    };
+    return clinicMapping[clinicCode || ''] || '';
+  };
+
+  // Helper function to map department codes to clinic names  
+  const getDepartmentClinicNames = (department?: string): string[] => {
+    const clinicCodes = getDepartmentClinics(department);
+    return clinicCodes.map(code => getClinicNameFromCode(code)).filter(name => name !== '');
   };
 
   const pendingAdmissions = getFilteredAdmissions('pending');
@@ -172,10 +213,11 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     // Filter admissions based on current user role for print report
     let roleBased = admissionsToShow;
     if (currentUser.role === 'clinic_director') {
-      roleBased = admissionsToShow.filter(admission => admission.clinic === currentUser.clinic);
+      const fullClinicName = getClinicNameFromCode(currentUser.clinic);
+      roleBased = admissionsToShow.filter(admission => admission.clinic === fullClinicName);
     } else if (currentUser.role === 'department_director') {
-      const departmentClinics = getDepartmentClinics(currentUser.department);
-      roleBased = admissionsToShow.filter(admission => departmentClinics.includes(admission.clinic || ''));
+      const departmentClinicNames = getDepartmentClinicNames(currentUser.department);
+      roleBased = admissionsToShow.filter(admission => departmentClinicNames.includes(admission.clinic || ''));
     } else if (currentUser.role === 'doctor') {
       roleBased = admissionsToShow.filter(admission => admission.created_by === currentUser.id);
     }
