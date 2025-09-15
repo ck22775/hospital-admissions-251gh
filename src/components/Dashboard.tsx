@@ -71,13 +71,43 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
 
   // Get user's clinic and department from their roles
   const getUserClinicFromRoles = (): string | undefined => {
+    // First check if they're a clinic director
     const clinicRole = userRoles.find(role => role.includes('clinic_director_'));
-    return clinicRole ? clinicRole.replace('clinic_director_', '') : undefined;
+    if (clinicRole) {
+      return clinicRole.replace('clinic_director_', '');
+    }
+    
+    // Then check if they're a doctor with clinic-specific role
+    const doctorRole = userRoles.find(role => role.includes('doctor_'));
+    if (doctorRole) {
+      return doctorRole.replace('doctor_', '');
+    }
+    
+    return undefined;
   };
 
   const getUserDepartmentFromRoles = (): string | undefined => {
     const deptRole = userRoles.find(role => role.includes('_department_director'));
-    return deptRole ? deptRole.replace('_department_director', '') : undefined;
+    if (deptRole) {
+      return deptRole.replace('_department_director', '');
+    }
+    
+    // If user has a clinic, determine department from clinic
+    const clinic = getUserClinicFromRoles();
+    if (clinic) {
+      // Map clinic to department
+      const surgicalClinics = ['aggx', 'aorth', 'axeir', 'borth', 'bxeir', 'gyn', 'thrx', 'nrx', 'our', 'ofth', 'plast', 'orl'];
+      const pathologicalClinics = ['aimat', 'apath', 'bpath', 'gastr', 'derm', 'endokr', 'kard', 'neur', 'nefr', 'ogk', 'pneum', 'reum', 'psych'];
+      const laboratoriesClinics = ['epakt'];
+      const dentalClinics = ['gnath'];
+      
+      if (surgicalClinics.includes(clinic)) return 'surgical';
+      if (pathologicalClinics.includes(clinic)) return 'pathological';
+      if (laboratoriesClinics.includes(clinic)) return 'laboratories';
+      if (dentalClinics.includes(clinic)) return 'dental';
+    }
+    
+    return undefined;
   };
 
   const currentUser: User = {
@@ -85,8 +115,8 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     name: user?.user_metadata?.full_name || user.email || 'Unknown User',
     role: getUserRole(),
     title: getUserTitle(),
-    department: getUserDepartmentFromRoles() || 'surgical',
-    clinic: getUserClinicFromRoles() || 'axeir'
+    department: getUserDepartmentFromRoles() || 'pathological', // Better default for general doctors
+    clinic: getUserClinicFromRoles() || 'apath' // Better default for general doctors
   };
 
   // Apply date filtering to the admissions
