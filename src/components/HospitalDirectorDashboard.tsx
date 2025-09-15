@@ -6,6 +6,17 @@ import { useRoleDelegation } from '@/hooks/useRoleDelegation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Crown, Users, Shield, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import hospitalDirectorBadge from '@/assets/hospital-director-badge.png';
+
+const roleTranslations: Record<string, string> = {
+  'hospital_director': 'Διοικητής Νοσοκομείου',
+  'deputy_hospital_director': 'Αναπληρωτής Διοικητή',
+  'pathological_department_director': 'Διευθυντής Παθολογικού Τμήματος',
+  'surgical_department_director': 'Διευθυντής Χειρουργικού Τμήματος',
+  'dental_department_director': 'Διευθυντής Οδοντιατρικού Τμήματος',
+  'laboratories_department_director': 'Διευθυντής Εργαστηρίων',
+  // Add other role translations as needed
+};
 
 export function HospitalDirectorDashboard() {
   const { absence, fetchAbsence } = useAbsenceManagement();
@@ -25,7 +36,11 @@ export function HospitalDirectorDashboard() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-yellow-100 dark:bg-yellow-900/20 rounded-xl">
-                  <Crown className="h-8 w-8 text-yellow-600" />
+                  <img 
+                    src={hospitalDirectorBadge} 
+                    alt="Hospital Director Badge" 
+                    className="h-8 w-8 object-contain"
+                  />
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">
@@ -59,7 +74,7 @@ export function HospitalDirectorDashboard() {
                 <div className="space-y-3">
                   {effectiveRoles.map((role, index) => (
                     <div key={index} className="flex items-center justify-between">
-                      <span className="text-sm font-medium">{role.role}</span>
+                      <span className="text-sm font-medium">{roleTranslations[role.role] || role.role}</span>
                       <div className="flex items-center gap-2">
                         {role.is_delegated ? (
                           <Badge variant="secondary" className="text-xs">
@@ -144,27 +159,15 @@ export function HospitalDirectorDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <h4 className="font-semibold text-slate-900 dark:text-slate-100">
-                    Κατά την απουσία σας:
-                  </h4>
-                  <ul className="space-y-1 text-sm text-slate-600 dark:text-slate-400">
-                    <li>• Ο επιλεγμένος χρήστης λαμβάνει προσωρινά όλες τις αρμοδιότητες διοικητή</li>
-                    <li>• Οι εγκρίσεις προωθούνται αυτόματα στον αναπληρωτή</li>
-                    <li>• Η ανάθεση ενεργοποιείται/απενεργοποιείται αυτόματα βάσει ημερομηνιών</li>
-                  </ul>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-semibold text-slate-900 dark:text-slate-100">
-                    Επιλογή αναπληρωτή:
-                  </h4>
-                  <ul className="space-y-1 text-sm text-slate-600 dark:text-slate-400">
-                    <li>• Επιλέξτε έναν έμπιστο και ικανό χρήστη</li>
-                    <li>• Βεβαιωθείτε ότι είναι διαθέσιμος κατά την περίοδο απουσίας σας</li>
-                    <li>• Ενημερώστε τον για τις αρμοδιότητες που θα αναλάβει</li>
-                  </ul>
-                </div>
+              <div className="space-y-2">
+                <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+                  Κατά την απουσία σας:
+                </h4>
+                <ul className="space-y-1 text-sm text-slate-600 dark:text-slate-400">
+                  <li>• Ο επιλεγμένος χρήστης λαμβάνει προσωρινά όλες τις αρμοδιότητες διοικητή</li>
+                  <li>• Οι εγκρίσεις προωθούνται αυτόματα στον αναπληρωτή</li>
+                  <li>• Η ανάθεση ενεργοποιείται/απενεργοποιείται αυτόματα βάσει ημερομηνιών</li>
+                </ul>
               </div>
             </CardContent>
           </Card>
