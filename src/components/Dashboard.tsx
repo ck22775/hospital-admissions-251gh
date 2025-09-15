@@ -156,20 +156,19 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
       // Show pending admissions from doctors in their clinic that need clinic director approval
-      const fullClinicName = getClinicNameFromCode(currentUser.clinic);
       console.log('Clinic director filtering:', {
         userClinic: currentUser.clinic,
-        fullClinicName: fullClinicName,
         beforeFilter: filtered.length
       });
       
       filtered = filtered.filter(admission => {
-        const matches = admission.clinic === fullClinicName && 
+        // Compare clinic codes directly since admissions store codes, not full names
+        const matches = admission.clinic === currentUser.clinic && 
                        admission.approval_stage === 'pending_clinic_director';
         console.log('Admission match check:', {
           admissionId: admission.id,
           admissionClinic: admission.clinic,
-          fullClinicName: fullClinicName,
+          userClinic: currentUser.clinic,
           approvalStage: admission.approval_stage,
           patientType: admission.patient_type,
           matches: matches
@@ -180,15 +179,16 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
       console.log('After clinic director filter:', filtered.length);
     } else if (currentUser.role === 'department_director') {
       // Show ALL pending admissions from all clinics in their department - full override capability
-      const departmentClinicNames = getDepartmentClinicNames(currentUser.department);
+      const departmentClinics = getDepartmentClinics(currentUser.department);
       console.log('Department director filtering:', { 
         department: currentUser.department, 
-        departmentClinicNames, 
+        departmentClinics, 
         admissionsCount: filtered.length,
         filteredAdmissions: filtered.map(a => ({ clinic: a.clinic, status: a.status, approval_stage: a.approval_stage }))
       });
       filtered = filtered.filter(admission => {
-        return departmentClinicNames.includes(admission.clinic || '');
+        // Compare clinic codes directly since admissions store codes
+        return departmentClinics.includes(admission.clinic || '');
       });
       console.log('After department filtering:', filtered.length);
     } else if (currentUser.role === 'hospital_director') {
