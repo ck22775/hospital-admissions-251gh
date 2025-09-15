@@ -119,6 +119,13 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
     clinic: getUserClinicFromRoles() || 'apath' // Better default for general doctors
   };
 
+  console.log('=== CURRENT USER DEBUG ===');
+  console.log('User roles:', userRoles);
+  console.log('Detected role:', currentUser.role);
+  console.log('Clinic from roles:', getUserClinicFromRoles());
+  console.log('Current user object:', currentUser);
+  console.log('Active tab:', activeTab);
+
   // Apply date filtering to the admissions
   const getDateFilteredAdmissions = (admissions: Admission[]) => {
     if (!filteredDate) return admissions;
@@ -156,10 +163,15 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
       // Show pending admissions from doctors in their clinic that need clinic director approval
-      console.log('Clinic director filtering:', {
-        userClinic: currentUser.clinic,
-        beforeFilter: filtered.length
-      });
+      console.log('=== CLINIC DIRECTOR FILTERING DEBUG ===');
+      console.log('Current user clinic:', currentUser.clinic);
+      console.log('Admissions before filter:', filtered.length);
+      console.log('All admissions details:', filtered.map(a => ({
+        id: a.id,
+        clinic: a.clinic,
+        approval_stage: a.approval_stage,
+        patient_type: a.patient_type
+      })));
       
       filtered = filtered.filter(admission => {
         // Compare clinic codes directly since admissions store codes, not full names
@@ -171,12 +183,15 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
           userClinic: currentUser.clinic,
           approvalStage: admission.approval_stage,
           patientType: admission.patient_type,
-          matches: matches
+          clinicMatches: admission.clinic === currentUser.clinic,
+          stageMatches: admission.approval_stage === 'pending_clinic_director',
+          finalMatch: matches
         });
         return matches;
       });
       
       console.log('After clinic director filter:', filtered.length);
+      console.log('Final filtered admissions:', filtered.map(a => a.id));
     } else if (currentUser.role === 'department_director') {
       // Show ALL pending admissions from all clinics in their department - full override capability
       const departmentClinics = getDepartmentClinics(currentUser.department);
