@@ -35,12 +35,20 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
 
   // Determine user role based on userRoles array
   const getUserRole = (): User['role'] => {
+    console.log('=== USER ROLES DEBUGGING ===');
+    console.log('All userRoles:', userRoles);
+    console.log('User object:', user);
+    
     if (userRoles.includes('admin')) return 'admin';
     if (userRoles.includes('hospital_director')) return 'hospital_director';
     if (userRoles.includes('deputy_hospital_director')) return 'deputy_hospital_director';
     if (userRoles.some(role => role.includes('department_director'))) return 'department_director';
-    if (userRoles.some(role => role.includes('clinic_director'))) return 'clinic_director';
+    if (userRoles.some(role => role.includes('clinic_director'))) {
+      console.log('Detected as clinic_director');
+      return 'clinic_director';
+    }
     if (userRoles.includes('receptionist')) return 'receptionist';
+    console.log('Defaulting to doctor role');
     return 'doctor'; // default fallback
   };
   
@@ -95,15 +103,51 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const getFilteredAdmissions = (status: string) => {
     let filtered = admissions.filter(admission => admission.status === status);
     
+    console.log('=== DEBUGGING ADMISSIONS FILTERING ===');
+    console.log('Current user:', currentUser);
+    console.log('Status being filtered:', status);
+    console.log('All admissions:', admissions.map(a => ({
+      id: a.id,
+      patient_type: a.patient_type,
+      clinic: a.clinic,
+      status: a.status,
+      approval_stage: a.approval_stage,
+      created_by: a.created_by
+    })));
+    console.log('Filtered by status:', filtered.map(a => ({
+      id: a.id,
+      patient_type: a.patient_type,
+      clinic: a.clinic,
+      status: a.status,
+      approval_stage: a.approval_stage
+    })));
+    
     if (currentUser.role === 'doctor') {
       filtered = filtered.filter(admission => admission.created_by === currentUser.id);
     } else if (currentUser.role === 'clinic_director') {
       // Show pending admissions from doctors in their clinic that need clinic director approval
       const fullClinicName = getClinicNameFromCode(currentUser.clinic);
-      filtered = filtered.filter(admission => {
-        return admission.clinic === fullClinicName && 
-               admission.approval_stage === 'pending_clinic_director';
+      console.log('Clinic director filtering:', {
+        userClinic: currentUser.clinic,
+        fullClinicName: fullClinicName,
+        beforeFilter: filtered.length
       });
+      
+      filtered = filtered.filter(admission => {
+        const matches = admission.clinic === fullClinicName && 
+                       admission.approval_stage === 'pending_clinic_director';
+        console.log('Admission match check:', {
+          admissionId: admission.id,
+          admissionClinic: admission.clinic,
+          fullClinicName: fullClinicName,
+          approvalStage: admission.approval_stage,
+          patientType: admission.patient_type,
+          matches: matches
+        });
+        return matches;
+      });
+      
+      console.log('After clinic director filter:', filtered.length);
     } else if (currentUser.role === 'department_director') {
       // Show ALL pending admissions from all clinics in their department - full override capability
       const departmentClinicNames = getDepartmentClinicNames(currentUser.department);

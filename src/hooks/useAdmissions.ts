@@ -43,6 +43,11 @@ export function useAdmissions() {
         updatedAt: new Date(record.created_at || '')
       })) || [];
 
+      console.log('=== RAW SUPABASE DATA ===');
+      console.log('Raw records from DB:', data);
+      console.log('=== TRANSFORMED ADMISSIONS ===');
+      console.log('Transformed:', transformedAdmissions);
+
       setAdmissions(transformedAdmissions);
     } catch (error) {
       console.error('Error fetching admissions:', error);
@@ -57,6 +62,10 @@ export function useAdmissions() {
     try {
       const isNonBeneficiary = admission.patient_type === 'Μη Δικαιούχος (Επιστ. Ενδιαφ.)';
       
+      console.log('=== CREATING ADMISSION ===');
+      console.log('Patient type:', admission.patient_type);
+      console.log('Is non-beneficiary:', isNonBeneficiary);
+      
       // Determine the correct status and approval stage based on patient type
       let status = 'pending';
       let approvalStage = 'pending_clinic_director';
@@ -67,6 +76,10 @@ export function useAdmissions() {
         status = 'approved';
         approvalStage = 'approved';
       }
+      
+      console.log('Final status:', status);
+      console.log('Final approval stage:', approvalStage);
+      console.log('Clinic:', admission.clinic);
 
       const { data, error } = await supabase
         .from('admissions')
