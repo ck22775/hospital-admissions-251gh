@@ -13,6 +13,21 @@ interface NotificationRequest {
   clinic: string;
 }
 
+interface UserWithProfile {
+  user_id: string;
+  profiles: {
+    full_name: string;
+  }[];
+}
+
+interface AbsentUser {
+  user_id: string;
+  full_name: string;
+  absent_from: string;
+  absent_to: string;
+  absence_reason?: string;
+}
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -27,8 +42,8 @@ serve(async (req: Request) => {
     const { admissionId, currentStage, nextStage, clinic }: NotificationRequest = await req.json();
 
     // Check if the responsible user for current stage is absent
-    let absentUser = null;
-    let nextStageUsers = [];
+    let absentUser: AbsentUser | null = null;
+    let nextStageUsers: UserWithProfile[] = [];
 
     if (currentStage === 'pending_clinic_director') {
       // Check if clinic director is absent
@@ -102,7 +117,7 @@ serve(async (req: Request) => {
   } catch (error) {
     console.error("Error in handle-absence-notifications:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error occurred' }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
