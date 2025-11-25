@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { AlertTriangle, Calendar, User, Crown, Shield, Building2 } from 'lucide-react';
+import { AlertTriangle, Calendar, User, Shield, Building2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -43,7 +43,7 @@ interface RoleDelegation {
 }
 
 const getRoleIcon = (role: UserRole) => {
-  if (role === 'hospital_director') return Crown;
+  if (role === 'hospital_director') return Shield;
   if (role.includes('department_director')) return Shield;
   if (role.includes('clinic_director')) return Building2;
   return User;

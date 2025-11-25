@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { AlertTriangle, Calendar, User, Crown } from 'lucide-react';
+import { AlertTriangle, Calendar, User } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -251,7 +251,6 @@ export function HospitalDirectorAbsenceManagement({
     <Card className="w-full">
       <CardHeader className="space-y-4">
         <div className="flex items-center gap-2">
-          <Crown className="h-5 w-5 text-yellow-600" />
           <CardTitle>Διαχείριση Απουσίας Διοικητή</CardTitle>
         </div>
         <CardDescription>
@@ -291,7 +290,6 @@ export function HospitalDirectorAbsenceManagement({
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Crown className="h-5 w-5 text-yellow-600" />
                 Διαχείριση Απουσίας & Ανάθεσης
               </DialogTitle>
             </DialogHeader>
