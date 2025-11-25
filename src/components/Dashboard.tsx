@@ -3,13 +3,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, RefreshCw, Printer, Plus } from 'lucide-react';
+import { Calendar, RefreshCw, Plus } from 'lucide-react';
 import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
 import { Admission, User } from '@/types/hospital';
 import { NewAdmissionDialog } from './NewAdmissionDialog';
 import { AdmissionCard } from './AdmissionCard';
 import { CalendarDialog } from './calendar/CalendarDialog';
-import { ModernPrintReport } from './print/ModernPrintReport';
 import { DirectorAbsenceManagement } from './admin/DirectorAbsenceManagement';
 import { useAbsenceManagement } from '../hooks/useAbsenceManagement';
 import { Database } from '@/integrations/supabase/types';
@@ -26,9 +25,6 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const { absence, fetchAbsence } = useAbsenceManagement();
   const [showNewAdmission, setShowNewAdmission] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
-  const [showPrintReport, setShowPrintReport] = useState(false);
-  const [selectedPrintDate, setSelectedPrintDate] = useState<Date>(new Date());
-  const [calendarAdmissions, setCalendarAdmissions] = useState<Admission[]>([]);
   const [filteredDate, setFilteredDate] = useState<Date | null>(null);
 
   if (!user) return null;
@@ -243,26 +239,7 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
   const displayConfirmedAdmissions = getDateFilteredAdmissions(isReceptionistType ? getReceptionistAdmissions('confirmed') : confirmedAdmissions);
 
   const handleCalendarView = (date: Date, admissionsToShow: Admission[]) => {
-    setSelectedPrintDate(date);
-    setCalendarAdmissions(admissionsToShow);
-    setShowPrintReport(true);
-  };
-
-  const handlePrintReport = (admissionsToShow: Admission[]) => {
-    // Filter admissions based on current user role for print report
-    let roleBased = admissionsToShow;
-    if (currentUser.role === 'clinic_director') {
-      const fullClinicName = getClinicNameFromCode(currentUser.clinic);
-      roleBased = admissionsToShow.filter(admission => admission.clinic === fullClinicName);
-    } else if (currentUser.role === 'department_director') {
-      const departmentClinicNames = getDepartmentClinicNames(currentUser.department);
-      roleBased = admissionsToShow.filter(admission => departmentClinicNames.includes(admission.clinic || ''));
-    } else if (currentUser.role === 'doctor') {
-      roleBased = admissionsToShow.filter(admission => admission.created_by === currentUser.id);
-    }
-    
-    setCalendarAdmissions(roleBased);
-    setShowPrintReport(true);
+    // Calendar view without print
   };
 
   const openCalendar = () => {
@@ -438,12 +415,8 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
                    <div className="flex space-x-2">
                      <Button variant="outline" size="sm" onClick={openCalendar}>
                        <Calendar className="h-4 w-4 mr-2" />
-                       {filteredDate ? 'Αλλαγή Ημερομηνίας' : 'Φίλτρο Ημερομηνίας'}
-                     </Button>
-                     <Button variant="outline" size="sm" onClick={() => handlePrintReport(displayConfirmedAdmissions)}>
-                       <Printer className="h-4 w-4 mr-2" />
-                       Εκτύπωση
-                     </Button>
+                     {filteredDate ? 'Αλλαγή Ημερομηνίας' : 'Φίλτρο Ημερομηνίας'}
+                   </Button>
                    </div>
                  </div>
                 {displayConfirmedAdmissions.length === 0 ? (
@@ -489,20 +462,6 @@ export function Dashboard({ admissions, loading = false, onNewAdmission, onUpdat
            currentDate={filteredDate}
          />
        )}
-
-      {showPrintReport && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg max-w-7xl max-h-[95vh] overflow-auto relative">
-            <ModernPrintReport
-              admissions={calendarAdmissions}
-              userRole={currentUser.role}
-              userClinic={currentUser.clinic}
-              userDepartment={currentUser.department}
-              onClose={() => setShowPrintReport(false)}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

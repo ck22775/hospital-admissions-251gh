@@ -408,22 +408,10 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
         }[]
       }
-      is_admin: {
-        Args: { _user_id: string }
-        Returns: boolean
-      }
-      is_user_absent: {
-        Args: { _user_id: string }
-        Returns: boolean
-      }
-      manage_role_delegations: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      reject_user_account: {
-        Args: { _user_id: string }
-        Returns: undefined
-      }
+      is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_user_absent: { Args: { _user_id: string }; Returns: boolean }
+      manage_role_delegations: { Args: never; Returns: undefined }
+      reject_user_account: { Args: { _user_id: string }; Returns: undefined }
     }
     Enums: {
       user_role:

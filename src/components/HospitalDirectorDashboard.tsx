@@ -4,7 +4,7 @@ import { DirectorAbsenceManagement } from '@/components/admin/DirectorAbsenceMan
 import { useAbsenceManagement } from '@/hooks/useAbsenceManagement';
 import { useRoleDelegation } from '@/hooks/useRoleDelegation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Crown, Users, Shield, Calendar } from 'lucide-react';
+import { Users, Shield, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import hospitalDirectorBadge from '@/assets/hospital-director-badge.png';
 
@@ -66,7 +66,6 @@ export function HospitalDirectorDashboard() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-lg">
-                  <Crown className="h-5 w-5 text-yellow-600" />
                   Κατάσταση Ρόλου
                 </CardTitle>
               </CardHeader>
