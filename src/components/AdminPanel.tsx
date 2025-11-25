@@ -1,14 +1,13 @@
 import { Header } from '@/components/Header';
 import { UserCard } from '@/components/admin/UserCard';
 import { UserEditDialog } from '@/components/admin/UserEditDialog';
-import { AbsenceManagement } from '@/components/admin/AbsenceManagement';
 import { useAdminPanel } from '@/hooks/useAdminPanel';
-import { useAbsenceManagement } from '@/hooks/useAbsenceManagement';
 import { useState } from 'react';
 import { Database } from '@/integrations/supabase/types';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { RefreshCw } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { RefreshCw, Users, Search } from 'lucide-react';
 
 type UserRole = Database['public']['Enums']['user_role'];
 
@@ -24,14 +23,25 @@ interface Profile {
 
 export function AdminPanel() {
   const { profiles, loading, handleApproveUser, handleRejectUser, handleToggleActive, fetchProfiles } = useAdminPanel();
-  const { absence, fetchAbsence } = useAbsenceManagement();
   const [editingUser, setEditingUser] = useState<Profile | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
 
-  const filteredProfiles = profiles.filter(profile =>
-    profile.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    profile.email?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredProfiles = profiles.filter(profile => {
+    const matchesSearch = profile.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      profile.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = filterStatus === 'all' || profile.account_status === filterStatus;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  const statusCounts = {
+    all: profiles.length,
+    pending_approval: profiles.filter(p => p.account_status === 'pending_approval').length,
+    approved: profiles.filter(p => p.account_status === 'approved').length,
+    rejected: profiles.filter(p => p.account_status === 'rejected').length,
+  };
 
   const handleEditUser = (profile: Profile) => {
     setEditingUser(profile);
@@ -46,72 +56,148 @@ export function AdminPanel() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+    <div className="min-h-screen bg-background">
       <Header />
       <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="space-y-8">
-          {/* Header Section */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
-            <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center space-y-4 lg:space-y-0">
+        <div className="space-y-6">
+          {/* Modern Header */}
+          <div className="flex flex-col space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-primary/10 rounded-xl">
+                <Users className="h-6 w-6 text-primary" />
+              </div>
               <div>
-                <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Διαχείριση Χρηστών</h1>
-                <p className="text-slate-600 dark:text-slate-400 mt-2">Διαχειριστείτε τους χρήστες του συστήματος</p>
+                <h1 className="text-3xl font-bold tracking-tight">Διαχείριση Χρηστών</h1>
+                <p className="text-muted-foreground">Διαχειριστείτε και εποπτεύστε όλους τους χρήστες του συστήματος</p>
               </div>
-              <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 sm:items-center">
-                <div className="relative">
-                  <Input
-                    placeholder="Αναζήτηση χρηστών..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full sm:w-80 pl-4 h-11 bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600"
-                  />
+            </div>
+
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <button
+                onClick={() => setFilterStatus('all')}
+                className={`p-4 rounded-xl border-2 transition-all hover:shadow-md ${
+                  filterStatus === 'all' 
+                    ? 'border-primary bg-primary/5' 
+                    : 'border-border bg-card hover:border-primary/50'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">Σύνολο</p>
+                    <p className="text-2xl font-bold">{statusCounts.all}</p>
+                  </div>
+                  <Badge variant="secondary">Όλοι</Badge>
                 </div>
-                <Button
-                  onClick={fetchProfiles}
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center space-x-2"
-                  disabled={loading}
-                >
-                  <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                  <span>Ανανέωση</span>
-                </Button>
-                <div className="flex items-center bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600">
-                  <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                    {filteredProfiles.length} από {profiles.length} χρήστες
-                  </span>
+              </button>
+
+              <button
+                onClick={() => setFilterStatus('pending_approval')}
+                className={`p-4 rounded-xl border-2 transition-all hover:shadow-md ${
+                  filterStatus === 'pending_approval' 
+                    ? 'border-primary bg-primary/5' 
+                    : 'border-border bg-card hover:border-primary/50'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">Εκκρεμείς</p>
+                    <p className="text-2xl font-bold">{statusCounts.pending_approval}</p>
+                  </div>
+                  <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">
+                    Αναμονή
+                  </Badge>
                 </div>
+              </button>
+
+              <button
+                onClick={() => setFilterStatus('approved')}
+                className={`p-4 rounded-xl border-2 transition-all hover:shadow-md ${
+                  filterStatus === 'approved' 
+                    ? 'border-primary bg-primary/5' 
+                    : 'border-border bg-card hover:border-primary/50'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">Εγκεκριμένοι</p>
+                    <p className="text-2xl font-bold">{statusCounts.approved}</p>
+                  </div>
+                  <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">
+                    Ενεργοί
+                  </Badge>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setFilterStatus('rejected')}
+                className={`p-4 rounded-xl border-2 transition-all hover:shadow-md ${
+                  filterStatus === 'rejected' 
+                    ? 'border-primary bg-primary/5' 
+                    : 'border-border bg-card hover:border-primary/50'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">Απορριφθέντες</p>
+                    <p className="text-2xl font-bold">{statusCounts.rejected}</p>
+                  </div>
+                  <Badge variant="outline" className="bg-red-500/10 text-red-600 border-red-500/20">
+                    Rejected
+                  </Badge>
+                </div>
+              </button>
+            </div>
+
+            {/* Search and Actions */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Αναζήτηση με όνομα ή email..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-9 h-11"
+                />
               </div>
+              <Button
+                onClick={fetchProfiles}
+                variant="outline"
+                size="default"
+                className="h-11"
+                disabled={loading}
+              >
+                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                Ανανέωση
+              </Button>
             </div>
           </div>
 
-          {/* Absence Management Section - Only for non-hospital directors */}
-          <div className="grid gap-6">
-            <AbsenceManagement 
-              currentAbsence={absence}
-              onAbsenceUpdate={fetchAbsence}
-            />
-          </div>
-          
           {/* Users Grid */}
-          <div className="grid gap-6">
-            {filteredProfiles.map((profile) => (
-              <UserCard
-                key={profile.id}
-                profile={profile}
-                onApproveUser={handleApproveUser}
-                onRejectUser={handleRejectUser}
-                onToggleActive={handleToggleActive}
-                onEditUser={handleEditUser}
-              />
-            ))}
-            
-            {filteredProfiles.length === 0 && (
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-12 text-center">
-                <div className="text-slate-400 dark:text-slate-500 text-lg">
-                  {searchTerm ? 'Δεν βρέθηκαν χρήστες με αυτά τα κριτήρια' : 'Δεν υπάρχουν χρήστες'}
-                </div>
+          <div className="grid gap-4">
+            {loading ? (
+              <div className="flex justify-center items-center py-12">
+                <RefreshCw className="h-8 w-8 animate-spin text-primary" />
               </div>
+            ) : filteredProfiles.length === 0 ? (
+              <div className="bg-card rounded-xl border border-border p-12 text-center">
+                <Users className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+                <h3 className="text-lg font-semibold mb-2">Δεν βρέθηκαν χρήστες</h3>
+                <p className="text-muted-foreground">
+                  {searchTerm ? 'Δοκιμάστε διαφορετικά κριτήρια αναζήτησης' : 'Δεν υπάρχουν χρήστες στο σύστημα'}
+                </p>
+              </div>
+            ) : (
+              filteredProfiles.map((profile) => (
+                <UserCard
+                  key={profile.id}
+                  profile={profile}
+                  onApproveUser={handleApproveUser}
+                  onRejectUser={handleRejectUser}
+                  onToggleActive={handleToggleActive}
+                  onEditUser={handleEditUser}
+                />
+              ))
             )}
           </div>
         </div>
